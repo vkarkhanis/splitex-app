@@ -206,11 +206,12 @@ Only once B1 shows 1.1.0 live on the App Store. Apple's offer goes live for ever
 starts.
 
 1. App Store Connect → Apps → Traxettle → **Monetization → Subscriptions → Traxettle Pro → Pro Yearly**.
-2. Under **Subscription Prices**, **Create Introductory Offer**:
-   - **Countries or Regions:** all;
-   - **Start Date:** today; **End Date:** *No End Date*;
-   - **Type:** Free; **Duration:** 1 Week;
-   - **Confirm**.
+2. Under **Subscription Prices**, click **View all Subscription Pricing**, then **Set up Introductory
+   Offer**. (There's no option on the subscription page itself.)
+   - **Countries or Regions:** all except China mainland, where the app isn't sold → **Next**;
+   - **Start Date:** today; **End Date:** *No End Date* → **Next**;
+   - **Free**, **Duration:** 1 Week → **Next**;
+   - **Confirm**. A confirmed offer can't be edited, only deleted and made again.
 
 ### B6. iOS: check it
 
@@ -241,7 +242,8 @@ New: pool money with your group, choose who can spend and approve, and enter cos
 ### B9. If a trial check fails
 
 - **Play:** the `trial-7d` offer → **Deactivate**.
-- **Apple:** Pro Yearly → the introductory offer → set its **End Date** to today.
+- **Apple:** Pro Yearly → **View all Subscription Pricing** → **Introductory Offers** tab → hover the
+  offer → the remove button (—) → **Delete**.
 
 People already in a trial keep it.
 
