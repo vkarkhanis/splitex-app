@@ -1,6 +1,6 @@
 {
   "name": "@traxettle/mobile",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Traxettle mobile app — iOS & Android",
   "main": "index.js",
   "scripts": {
