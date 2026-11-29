@@ -29,10 +29,15 @@ name: App Store screenshots
       - waitForAnimationToEnd:
           timeout: 5000
 
-# 01 Home: the four events, newest first.
+# 01 Home: the four events, newest first. The oldest, Flat 4B, is below the fold on a short screen
+# (the closed Duo), so wait for the newest and only then, optionally, for it.
+- extendedWaitUntil:
+    visible: ".*Goa Getaway.*"
+    timeout: 20000
 - extendedWaitUntil:
     visible: ".*Flat 4B — November.*"
-    timeout: 20000
+    timeout: 5000
+    optional: true
 - extendedWaitUntil:
     visible:
       id: "dashboard-upgrade-pro-banner"
@@ -44,7 +49,7 @@ name: App Store screenshots
 
 # 02 A trip's expenses.
 - runFlow:
-    file: ../subflows/open-event.yaml
+    file: subflows/open-event.yaml
     env:
       EVENT: "Goa Getaway"
 # Wait for the newest expense: the list is newest first. Optional: on a short screen (the closed
@@ -70,9 +75,13 @@ name: App Store screenshots
     file: ../subflows/close-number-pad.yaml
     env:
       LABEL: "Amount \\(.*\\)"
-- extendedWaitUntil:
-    visible: ".*1500.*"
-    timeout: 10000
+# The equal shares (1500 each) show under "Split between". On a short screen (the closed Duo) that
+# starts below the fold: scroll down until the first share shows. Where it's visible, no scroll.
+- scrollUntilVisible:
+    element:
+      text: ".*1500.*"
+    direction: DOWN
+    timeout: 15000
 # On a phone the third person in "Split between" sits just below the screen: scroll the form up a
 # little, slowly so it doesn't glide on. Where the form fits (iPad) this does nothing. It starts over
 # the labels on the left, away from the switches.
@@ -92,23 +101,27 @@ name: App Store screenshots
 
 # 04 Settling up: one payment done, one pending.
 - runFlow:
-    file: ../subflows/open-event.yaml
+    file: subflows/open-event.yaml
     env:
       EVENT: "Flat 4B — November"
-- extendedWaitUntil:
-    visible: "Settlement Details"
+# On a short screen the settlement section can be below the fold.
+- scrollUntilVisible:
+    element: "Settlement Details"
+    direction: DOWN
     timeout: 20000
 - extendedWaitUntil:
     visible: ".*Pending.*"
     timeout: 10000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 04-settle-up
 
 # 08 The payment timeline (Settlement Details).
 - tapOn: "Settlement Details"
-- extendedWaitUntil:
-    visible: ".*431906552810.*"
+- scrollUntilVisible:
+    element: ".*431906552810.*"
+    direction: DOWN
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
@@ -123,7 +136,7 @@ name: App Store screenshots
 
 # 07 Spent in euros, settled in rupees.
 - runFlow:
-    file: ../subflows/open-event.yaml
+    file: subflows/open-event.yaml
     env:
       EVENT: "Europe Summer Trip"
 # The newest expense, as for 02.
@@ -138,7 +151,7 @@ name: App Store screenshots
 
 # 05 An event with a budget.
 - runFlow:
-    file: ../subflows/open-event.yaml
+    file: subflows/open-event.yaml
     env:
       EVENT: "Aarav's 5th Birthday"
 - extendedWaitUntil:
@@ -156,8 +169,9 @@ name: App Store screenshots
 # 06 The budget, with a spend waiting for approval.
 - tapOn:
     id: "event-detail-pool-card"
-- extendedWaitUntil:
-    visible: "Waiting for your approval"
+- scrollUntilVisible:
+    element: "Waiting for your approval"
+    direction: DOWN
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
