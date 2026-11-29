@@ -47,9 +47,12 @@ name: App Store screenshots
     file: ../subflows/open-event.yaml
     env:
       EVENT: "Goa Getaway"
+# Wait for the newest expense: the list is newest first. Optional: on a short screen (the closed
+# Duo) the list can start below the fold, and the screenshot then shows what fits.
 - extendedWaitUntil:
-    visible: ".*Airport cab.*"
+    visible: ".*Seafood dinner.*"
     timeout: 20000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 02-trip-expenses
@@ -123,9 +126,11 @@ name: App Store screenshots
     file: ../subflows/open-event.yaml
     env:
       EVENT: "Europe Summer Trip"
+# The newest expense, as for 02.
 - extendedWaitUntil:
-    visible: ".*Eurail passes.*"
+    visible: ".*Sagrada.*"
     timeout: 20000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 07-multi-currency
@@ -143,6 +148,7 @@ name: App Store screenshots
 - extendedWaitUntil:
     visible: ".*Magician show.*"
     timeout: 10000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 05-budget
