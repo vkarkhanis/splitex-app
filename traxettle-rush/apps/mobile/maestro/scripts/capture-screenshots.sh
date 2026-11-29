@@ -5,7 +5,8 @@
 #   bash apps/mobile/maestro/scripts/capture-screenshots.sh "<simulator name or UDID>" [portrait|landscape]
 #
 # 1. Checks the simulator has the Debug test app (build-test-app.sh), never a Release build.
-# 2. Sets a clean status bar (9:41, full signal and battery); clears it again at the end.
+# 2. Resets the simulator's keychain, so the app starts signed out, and sets a clean status bar
+#    (9:41, full signal and battery); clears the status bar again at the end.
 # 3. Runs run-maestro.sh with the screenshot flows (maestro/screenshots), which starts the Firebase
 #    emulators (on a fresh, throwaway data folder), the local API and Metro, runs the safety check that
 #    the app talks to the local API, seeds the demo data (seed-screenshots.js), and takes the shots.
@@ -68,6 +69,12 @@ if [[ -z "${JAVA_HOME:-}" && -x /opt/homebrew/opt/openjdk@21/bin/java ]]; then
 fi
 
 xcrun simctl bootstatus "$UDID" -b >/dev/null
+
+# Start signed out. The app keeps its session and PIN in the keychain, which Maestro's clearState
+# doesn't reach, so a second capture (e.g. the Duo open after closed) would begin by unlocking and
+# signing out the last run's user, a user the fresh emulators no longer have. Only this simulator's
+# keychain is reset.
+xcrun simctl keychain "$UDID" reset
 
 # The app must be the Debug test app: a Release build talks to the production API. A Release build
 # carries its JavaScript (main.jsbundle); the Debug test app loads it from Metro. run-maestro.sh's
