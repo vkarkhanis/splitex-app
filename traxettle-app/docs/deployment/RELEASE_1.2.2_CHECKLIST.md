@@ -1,29 +1,36 @@
-# Release 1.2.0 — the whole path, in order
+# Release 1.2.2 — the whole path, in order
 
-Everything needed to ship 1.2.0, from switching on the free trial to both stores having 1.2.0 live.
-Follow it top to bottom.
+Everything needed to ship 1.2.2, from switching on the free trial to both stores having 1.2.2 live.
+Follow it top to bottom. Steps marked **Done** are kept for reference, and for a rebuild.
 
-**What 1.2.0 is:** the Expo SDK 58 upgrade, built with Xcode 27 and the iOS 27 SDK, which App Store
-uploads require from April 2027. No screens or rules change.
+**Why 1.2.2, not 1.2.0:** 1.2.0 (Android 43) and 1.2.1 (44) went to TestFlight and internal testing
+and were never released. 1.2.1 added the Help section for tour organisers. 1.2.2 fixes the PIN screens
+on short screens, found while taking the iPhone Duo screenshots. The build scripts move on from a
+version once it's uploaded, so the release is 1.2.2. **Never tag 1.2.0 or 1.2.1.**
+
+**What 1.2.2 is:** the Expo SDK 58 upgrade, built with Xcode 27 and the iOS 27 SDK, which App Store
+uploads require from April 2027, plus two small app changes (the Help section and the PIN screens).
 
 **What users notice:**
 - **iOS:** ready for iOS 27, with full-screen support on iPad and iPhone Duo. It now needs **iOS 16.4 or
   later** (was 15.1); people on older iOS stay on 1.1.0.
 - **Android:** edge-to-edge screens, and Android's own launch screen (the app icon on white).
 - **Both:** cancelling Google sign-in no longer shows an error.
-- **Both:** new Pro subscribers get a 7-day free trial. This is switched on in the stores
-  ([B](#b-switch-on-the-7-day-free-trial-after-110-is-live)), so it also works in 1.1.0.
+- **Both:** Help & Features has a "For Tour Organisers" section.
+- **Both:** on short screens (the closed iPhone Duo, the smallest iPhones) the PIN screens no longer hide
+  Continue or Unlock under the number pad. "Secure your app" moves to the confirm field after 4 digits
+  and closes the keyboard after the confirmation; Unlock closes it after 4 digits; a tap outside the
+  fields closes it too.
+- **Both:** new Pro subscribers get a 7-day free trial. It's switched on in the stores
+  ([B](#b-switch-on-the-7-day-free-trial-after-110-is-live), done 2026-11-29), so it also works in 1.1.0.
 
-**Doesn't change:** the API and the web app. The 1.2.0 branch has no API, web or shared-library changes
-([A4](#a4-confirm-there-is-nothing-to-deploy)).
+**Doesn't change:** the API and the web app. Compared with `stage`, the release branch has no API, web
+or shared-library changes ([A4](#a4-confirm-there-is-nothing-to-deploy)).
 
-**Separate from 1.2.0: the expense-order fix.**
-- **What it is:** an API-only fix, so the expenses in an event come back in the same order every time.
-  It's being made on `fix/expense-list-order`, from `stage`.
-- **How it ships:** merged into `stage`, then an **API deploy** to staging and production
-  ([L](#l-deploying-an-api-fix-from-stage)). No app or web build is needed: every app version, 1.1.0
-  included, shows the order the API returns.
-- **When:** whenever it's ready, before or after 1.2.0. It doesn't hold up any step here.
+**Separate from the apps, and done: the expense-order fix.** An API-only fix, so the expenses in an
+event come back in the same order every time (newest first). Merged into `stage` (PR #32) and deployed
+to staging and production on 2026-11-29 ([L](#l-deploying-an-api-fix-from-stage)). Every app version,
+1.1.0 included, shows the order the API returns.
 
 Background: [EXPO_58_IOS_27_UPGRADE_PLAN.md](../utility/EXPO_58_IOS_27_UPGRADE_PLAN.md) (§10 has the
 milestone A and B results), [EXPO_58_HAND_TEST.md](../runbook/EXPO_58_HAND_TEST.md),
@@ -32,34 +39,37 @@ milestone A and B results), [EXPO_58_HAND_TEST.md](../runbook/EXPO_58_HAND_TEST.
 
 ---
 
-## Status on 2026-11-27
+## Status on 2026-11-29
 
 | Item | State |
 |---|---|
-| Milestone A (Expo 58, this Mac) | Done: all suites, Maestro 9/9 iOS and 9/9 Android |
-| Milestone B (Xcode 27.2, other Mac) | Done except the release candidate: no build fixes needed, Maestro 9/9 on iOS 27, Release check on iPhone, iPad and Duo, Android signing key matches |
-| iOS 1.1.0 | In App Review (sent 2026-11-26, automatic release) |
-| Android 1.1.0 | Live on Google Play |
-| 7-day trial | Not created on either store |
-| `chore/expo-58` | Pushed; `stage` merged in at `31ca382` |
-| Expense-order fix (API only) | In progress on `fix/expense-list-order`; ships as an API deploy ([L](#l-deploying-an-api-fix-from-stage)) |
+| Milestones A and B (Expo 58, Xcode 27.2) | Done. The full Expo 58 hand test passed on iOS and Android with the 1.2.0 builds |
+| 1.1.0 | Live on both stores: Google Play since 2026-11-26, the App Store since 2026-11-29 |
+| 7-day trial | Live on both stores since 2026-11-29 (Play `trial-7d`; Apple introductory offer, all storefronts except China mainland). "Start free trial" seen in both apps |
+| Expense-order fix (API only) | Deployed to staging and production, 2026-11-29 |
+| Web | Production has the user guide's "For Tour Organisers" section and the email-link sign-in page (2026-11-29) |
+| Play policy (Billing Library, bundle 34 on Alpha) | Resolved 2026-11-29 |
+| iOS 1.2.2 | Uploaded to TestFlight, build 2611291818 (`c664346`) |
+| Android 1.2.2 (45) | Built and recorded (`fb02e3a`) |
+| iPhone Duo screenshots | Closed set captured; open set skipped ([G](#g-iphone-duo-screenshots-other-mac)) |
+| `chore/expo-58` → `stage` | Pull request open; `stage` merged in at `5c7a7d0`. Merge after E and F ([H](#h-merge-into-stage-and-tag)) |
 
 ## The order
 
-| Step | Where | When |
+| Step | Where | When / state |
 |---|---|---|
-| [A. Before you start](#a-before-you-start) | other Mac | first |
-| [B. Switch on the 7-day free trial](#b-switch-on-the-7-day-free-trial-after-110-is-live) | consoles, your phone, the Mac | once each store has 1.1.0 live; before submitting 1.2.0 |
-| [C. Final automated checks](#c-final-automated-checks) | other Mac | any time before D |
-| [D. iOS release candidate](#d-ios-release-candidate-other-mac-xcode-27) | other Mac, Xcode 27 | after C; you can upload while 1.1.0 is in review |
-| [E. iOS hand test](#e-ios-hand-test) | the Mac's TestFlight app, simulators | after D |
-| [F. Android build and hand test](#f-android-build-internal-testing-and-hand-test-other-mac) | other Mac, your phone | after the **final** iOS build |
-| [G. iPhone Duo screenshots](#g-iphone-duo-screenshots-other-mac) | other Mac | any time before I |
+| [A. Before you start](#a-before-you-start) | other Mac | first, and before any rebuild |
+| [B. Switch on the 7-day free trial](#b-switch-on-the-7-day-free-trial-after-110-is-live) | consoles, your phone, the Mac | **Done** 2026-11-29 |
+| [C. Final automated checks](#c-final-automated-checks) | other Mac | **Done** for 1.2.2 (type check and 181 mobile tests; CI runs on the pull request) |
+| [D. iOS release candidate](#d-ios-release-candidate-other-mac-xcode-27) | other Mac, Xcode 27 | **Done**: 1.2.2 uploaded; D5 (TestFlight text) if not yet |
+| [E. iOS hand test](#e-ios-hand-test) | the Mac's TestFlight app | after D: the 1.2.2 changes only |
+| [F. Android build and hand test](#f-android-build-internal-testing-and-hand-test-other-mac) | other Mac, your phone | built; F3 upload and F4 hand test if not yet |
+| [G. iPhone Duo screenshots](#g-iphone-duo-screenshots-other-mac) | other Mac | **Done** (closed set only) |
 | [H. Merge into `stage` and tag](#h-merge-into-stage-and-tag) | GitHub, either Mac | after E and F pass |
-| [I. Store listings and submission](#i-store-listings-and-submission) | consoles | after B and H; iOS only once 1.1.0 is released |
-| [J. After release](#j-after-release) | everywhere | when 1.2.0 is live |
+| [I. Store listings and submission](#i-store-listings-and-submission) | consoles | after H |
+| [J. After release](#j-after-release) | everywhere | when 1.2.2 is live |
 | [K. If something goes wrong](#k-if-something-goes-wrong) | | |
-| [L. Deploying an API fix from `stage`](#l-deploying-an-api-fix-from-stage) | other Mac, main checkout on `stage` | whenever `stage` has API changes (A5); independent of the apps |
+| [L. Deploying an API fix from `stage`](#l-deploying-an-api-fix-from-stage) | other Mac, main checkout on `stage` | whenever `stage` has API changes; independent of the apps |
 
 **Never run Maestro against a Release, TestFlight or Play build.** They open on production.
 
@@ -111,8 +121,8 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 cd "$WT/traxettle-rush/apps/mobile" && bash scripts/version.sh
 ```
 
-Expect `Version (app.json): 1.1.0`, last shipped 1.1.0 on both stores, and `Next TestFlight build:
-1.1.1`. Step D1 changes that to 1.2.0.
+After the 1.2.2 builds, expect `Version (app.json): 1.2.2`, last shipped 1.2.2 on both platforms, and
+`Next TestFlight build: 1.2.3`. Any further build is 1.2.3; don't run D1 again.
 
 ### A4. Confirm there is nothing to deploy
 
@@ -134,8 +144,8 @@ cd "$WT" && git fetch origin && git diff --stat ios-v1.1.0 origin/stage -- traxe
 
 - **Nothing printed:** production is up to date.
 - **Files printed** (for example the expense-order fix, `apps/api/src/routes/expenses.ts`): deploy them
-  with [L](#l-deploying-an-api-fix-from-stage), then come back. The apps don't depend on them, so this can
-  also wait until after 1.2.0.
+  with [L](#l-deploying-an-api-fix-from-stage), then come back. The apps don't depend on them. The
+  expense-order fix (`expense-order.ts`, `expenses.ts`) was deployed on 2026-11-29.
 
 After an L deploy, this check keeps listing the same files, because it compares with 1.1.0. Note the date
 of each deploy in L5 so you know which ones are done.
@@ -144,7 +154,9 @@ of each deploy in L5 so you know which ones are done.
 
 ## B. Switch on the 7-day free trial (after 1.1.0 is live)
 
-Do this per store, as soon as **that store** has 1.1.0 live. Do it before you submit 1.2.0, so the 1.2.0
+**Done 2026-11-29** on both stores; kept for reference and for B9.
+
+Do this per store, as soon as **that store** has 1.1.0 live. Do it before you submit 1.2.x, so the 1.2.x
 App Store text can mention the trial. The app already handles the trial (since 1.0.40), so nothing needs
 building.
 
@@ -288,10 +300,9 @@ SIM_UDID=$(xcrun simctl list devices | grep "iPhone 17 Pro iOS27" | grep -oE '[0
 
 ## D. iOS release candidate (other Mac, Xcode 27)
 
-You can upload while 1.1.0 is still in review. TestFlight builds don't affect App Review. Just don't
-submit 1.2.0 until 1.1.0 is released.
+**Done for 1.2.2** (build 2611291818, `c664346`). For a rebuild, run D2–D5 again: it becomes 1.2.3.
 
-### D1. Start version 1.2.0
+### D1. Start version 1.2.0 (done; don't repeat)
 
 ```bash
 cd "$WT/traxettle-rush/apps/mobile" && npm run version:bump -- minor && bash scripts/version.sh
@@ -343,14 +354,14 @@ IOS_PROVISIONING_PROFILE="<App Store profile name>" APPLE_TEAM_ID=<team id> bash
 
 - Near the start it prints `Xcode: Xcode 27.2 … iOS SDK 27.2`. **If it says 26, stop it with Control+C**
   and fix A2.
-- It ends with `Uploaded 1.2.0 (<build number>)` and records the build in `release-versions.json`.
+- It ends with `Uploaded 1.2.x (<build number>)` and records the build in `release-versions.json`.
 - **"No Accounts with App Store Connect access … for <team> is required":** the build and signing
   worked; Xcode 27 just has no Apple account to upload with. That happened for the 1.2.0 release
   candidate (2026-11-27): Xcode 27 doesn't reuse Xcode 26's sign-in. Open Xcode 27 with no project
   (`open -a /Applications/Xcode.app`). In Xcode → Settings → **Accounts**, add the Apple ID that has
   the Admin or App Manager role on the team. Then upload the archive as below, without building again.
 - **If the upload fails,** the archive is kept:
-  1. Upload it from Xcode → Window → Organizer → Archives → 1.2.0 → **Distribute App → App Store Connect
+  1. Upload it from Xcode → Window → Organizer → Archives → the new archive → **Distribute App → App Store Connect
      → Upload**. No project needs to be open.
   2. Record it:
      ```bash
@@ -363,7 +374,7 @@ IOS_PROVISIONING_PROFILE="<App Store profile name>" APPLE_TEAM_ID=<team id> bash
 A=$(ls -td ~/Library/Developer/Xcode/Archives/*/Traxettle-*.xcarchive | head -1); echo "$A"; plutil -p "$A"/Products/Applications/*.app/Info.plist | grep -E '"DT(Xcode|SDKName)"|CFBundleShortVersionString|"CFBundleVersion"'
 ```
 
-Expect `"DTSDKName" => "iphoneos27.2"`, `"DTXcode" => "2720"`, `"CFBundleShortVersionString" => "1.2.0"`
+Expect `"DTSDKName" => "iphoneos27.2"`, `"DTXcode" => "2720"`, `"CFBundleShortVersionString" => "1.2.2"`
 and your build number.
 
 ### D4. Commit and push the version files
@@ -380,44 +391,44 @@ Expect exactly these four. `rc_prod.properties` may also show up as untracked: n
 
 ```bash
 git add traxettle-rush/apps/mobile/app.json traxettle-rush/apps/mobile/package.json traxettle-rush/apps/mobile/android/app/build.gradle traxettle-rush/apps/mobile/release-versions.json
-git commit -m "chore: iOS 1.2.0 release candidate"
+git commit -m "chore: iOS 1.2.2 release candidate"
 git push
 ```
 
 ### D5. TestFlight
 
 When the build has processed (10–30 minutes), go to App Store Connect → Traxettle → **TestFlight** →
-build 1.2.0:
-- **Test Details → What to Test** (405 characters):
+build 1.2.2:
+- **Test Details → What to Test** (449 characters):
 
   ```text
-  1.2.0 moves Traxettle to Expo SDK 58 and the iOS 27 SDK. Nothing should look or work differently from 1.1.0. Please check: signing in (email and password, Google, Apple, email link), opening a link from Mail, adding a receipt from the camera and from photos, changing an expense date, exporting CSV and PDF, and Upgrade to Pro (Start free trial, Restore). Tell us anything that looks or works differently.
+  1.2.2 moves Traxettle to Expo SDK 58 and the iOS 27 SDK, adds a "For Tour Organisers" section to Help & Features, and fixes the PIN screens on small screens: on "Secure your app" the cursor moves to the confirm field after 4 digits and the keyboard closes after the confirmation, so Continue shows; Unlock closes the keyboard after 4 digits. Please check those, and that Upgrade to Pro shows "Start free trial" for an account that has never had Pro.
   ```
 
 - Add the build to your internal testing group.
 
-**If you need another iOS build later** (a fix found in E): rerun D2. `version.sh` makes it **1.2.1**,
-because 1.2.0 is now recorded as shipped. That's fine: release 1.2.1 on both stores, with the same texts.
+**If you need another iOS build later** (a fix found in E): rerun D2. `version.sh` makes it **1.2.3**,
+because 1.2.2 is now recorded as shipped. That's fine: release 1.2.3 on both stores, with the same texts.
 That is also why the Android build (F) waits for the final iOS build.
 
 ---
 
 ## E. iOS hand test
 
-Follow [EXPO_58_HAND_TEST.md](../runbook/EXPO_58_HAND_TEST.md) and fill in the iOS column of its results
-table (§2).
+The full Expo 58 hand test ([EXPO_58_HAND_TEST.md](../runbook/EXPO_58_HAND_TEST.md)) passed on iOS
+and Android with the 1.2.0 builds (`2f1602f`). For 1.2.2, test only what changed since, in the Mac's
+**TestFlight** app (you have no iPhone; purchases there are free):
 
-- **Where:** you have no iPhone, so test the TestFlight 1.2.0 build in the Mac's **TestFlight** app.
-  Purchases there are free.
-- **H1 (update keeps you signed in) first:** install the live 1.1.0 on the Mac and sign in, then install
-  TestFlight 1.2.0 over it. If 1.1.0 can't be installed from the App Store on the Mac, do H1 on Android
-  only and note that in the table.
-- **H12 (iPad and iPhone Duo):** passed in milestone B step 7 on Release builds with Xcode 27.2. Mark it
-  as passed with that note.
-- **Anything that fails blocks the release.** Fix it on `chore/expo-58`, then repeat D2–D5. That
-  build will be 1.2.1.
-- **Expenses in a different order on each load** aren't a 1.2.0 problem. The API returns them unordered
-  until the expense-order fix is deployed (L). Note it and carry on.
+1. **PIN set-up:** sign out and sign in. On **Secure your app**, type 4 digits: the cursor moves to the
+   confirm field. Type them again: the keyboard closes and **Continue** shows. Tap it.
+2. **Unlock:** Profile → **Lock**. Type the PIN: the keyboard closes after 4 digits. Tap **Unlock**.
+3. **Help:** avatar menu → **Help & Features** → **For Tour Organisers**: the intro, 5 cards (PRO on
+   "Travellers Chip In" and "Tours Abroad") and the closing note.
+4. **Trial:** with an account that has never had Pro, **Upgrade to Pro** shows **Start free trial**.
+5. **Expenses:** an event's expenses stay in the same order, newest first, between loads.
+
+**Anything that fails blocks the release.** Fix it on `chore/expo-58`, then repeat D2–D5. That build will
+be 1.2.3.
 
 ---
 
@@ -434,14 +445,14 @@ cd "$WT" && git pull && cd traxettle-rush/apps/mobile && bash scripts/build-andr
 - **What it needs:** the release keystore, `android/gradle.properties.local`,
   `google-services.prod.json` and `rc_production.properties` (or `rc_prod.properties`). All of them are
   in the worktree from milestone B.
-- **Output:** `android/app/build/outputs/bundle/release/app-release.aab`, version 1.2.0 (or 1.2.1, to
-  match iOS), versionCode 43.
+- **Output:** `android/app/build/outputs/bundle/release/app-release.aab`, version 1.2.2 (the same as
+  iOS), versionCode 45. **Done** (`fb02e3a`).
 
 ```bash
 bash scripts/version.sh
 ```
 
-That should show Android last shipped as 1.2.0 (or 1.2.1) with versionCode 43, the same version as iOS.
+That should show Android last shipped as 1.2.2 with versionCode 45, the same version as iOS.
 
 ### F2. Check the signing key
 
@@ -458,10 +469,12 @@ signed with any other key.
 
 1. Play Console → Traxettle → **Test and release → Testing → Internal testing → Create new release**.
 2. Upload `app-release.aab`.
-3. **Release name:** `1.2.0 (43)`. **Release notes** (284 of 500 characters):
+3. **Release name:** `1.2.2 (45)`. **Release notes** (426 of 500 characters):
 
    ```text
    • Ready for the latest Android versions: edge-to-edge screens and Android's own launch screen
+   • Setting or entering your PIN on smaller screens no longer hides the Continue button
+   • Help & Features now has a section for tour organisers
    • Cancelling Google sign-in now simply takes you back, with no error message
    • Updated app foundations for better reliability
    • New Pro subscribers can try Pro free for a week, where offered
@@ -469,16 +482,15 @@ signed with any other key.
 
 4. **Next → Save → Start rollout to Internal testing**.
 5. **Check the permissions haven't grown:** **Test and release → App bundle explorer**, then compare the
-   permissions of version 43 with 42. If 43 adds one, Play may ask for a declaration under **App
+   permissions of version 45 with 42. If 45 adds one, Play may ask for a declaration under **App
    content**.
 
 ### F4. Android hand test
 
 On your Android phone, signed in to the Play Store with an account on the internal testers list:
-1. **H1 first:** with 1.1.0 from Google Play installed and signed in, open the internal-testing opt-in
-   link and update to 1.2.0.
-2. Then run H2–H11 from [EXPO_58_HAND_TEST.md](../runbook/EXPO_58_HAND_TEST.md) and fill in the Android
-   column.
+1. Open the internal-testing opt-in link and update to 1.2.2.
+2. Run the five checks from [E](#e-ios-hand-test) (PIN set-up, Unlock, Help, trial, expense order). The
+   full Expo 58 hand test already passed on Android with 1.2.0.
 
 ### F5. Commit and push the Android record
 
@@ -490,7 +502,7 @@ Expect `release-versions.json`, and `build.gradle` for the new versionCode.
 
 ```bash
 git add traxettle-rush/apps/mobile/android/app/build.gradle traxettle-rush/apps/mobile/release-versions.json traxettle-rush/apps/mobile/app.json traxettle-rush/apps/mobile/package.json
-git commit -m "chore: Android 1.2.0 (43)"
+git commit -m "chore: Android 1.2.2 (45)"
 git push
 ```
 
@@ -500,7 +512,18 @@ git push
 
 ## G. iPhone Duo screenshots (other Mac)
 
-New App Store submissions need iPhone Duo screenshots from April 2027. Adding them to 1.2.0 now saves a
+**Done for 1.2.2: the closed set only** (8 screenshots, 1398 × 2034, in
+`$WT/app-store-assets/iphone-duo-closed/`). The open set was skipped: on the open Duo, Maestro reports
+the sign-in fields as not visible, although the screen shows them. Take it by hand later if needed (G6,
+fallback).
+
+What made the closed capture work (all committed):
+- The build in G2 leaves Metro running on port 8081, and the capture needs that port. Stop it first:
+  `lsof -ti tcp:8081 -sTCP:LISTEN | xargs kill`.
+- The capture script resets the simulator's keychain, so every run starts signed out.
+- The screenshot flow scrolls to what's below the fold on a short screen, and only then.
+
+New App Store submissions need iPhone Duo screenshots from April 2027. Adding them to 1.2.x now saves a
 step later. The iPhone (6.3") and iPad (13") screenshots stay as they are.
 
 `capture-screenshots.sh` takes them with Maestro ([REGRESSION_SUITE.md §6.1](../runbook/REGRESSION_SUITE.md#61-app-store-screenshots)):
@@ -609,6 +632,9 @@ After E and F pass.
 
 ### H1. Commit the hand-test results
 
+Done for 1.2.0 (`2f1602f`). Skip it for 1.2.2 unless you wrote anything new in EXPO_58_HAND_TEST.md, and
+then commit it **before** H3, so the tag includes it:
+
 ```bash
 cd "$WT" && git add traxettle-app/docs/runbook/EXPO_58_HAND_TEST.md && git commit -m "docs: Expo 58 hand-test results" && git push
 ```
@@ -619,13 +645,13 @@ cd "$WT" && git add traxettle-app/docs/runbook/EXPO_58_HAND_TEST.md && git commi
 2. **Title:**
 
    ```text
-   Expo SDK 58 and the iOS 27 SDK (release 1.2.0)
+   Expo SDK 58 and the iOS 27 SDK (release 1.2.2)
    ```
 
 3. **Description:**
 
    ```text
-   Moves the mobile app to Expo SDK 58 / React Native 0.88 and builds iOS with Xcode 27.2 (iOS 27 SDK). No feature changes; API and web unchanged. Results: EXPO_58_IOS_27_UPGRADE_PLAN.md §10 and EXPO_58_HAND_TEST.md §2. Includes the 1.2.0 version files.
+   Moves the mobile app to Expo SDK 58 / React Native 0.88 and builds iOS with Xcode 27.2 (iOS 27 SDK). Adds a "For Tour Organisers" section to Help & Features, and keeps the PIN screens' buttons above the keyboard on small screens. API and web unchanged. Results: EXPO_58_IOS_27_UPGRADE_PLAN.md §10 and EXPO_58_HAND_TEST.md §2. Includes the 1.2.2 version files.
    ```
 
 4. **Create pull request.**
@@ -641,27 +667,28 @@ same steps are `gh pr create --repo vkarkhanis/splitex-app --base stage --head c
 ### H3. Tag the release
 
 The tip of `chore/expo-58` is the code you built plus its version files. A hotfix branched from these tags
-then builds 1.2.1.
+then builds 1.2.3.
 
 **Tag before deleting `chore/expo-58` on GitHub.** The command below reads the branch. Tags already
 pushed are never affected by deleting it.
 
 ```bash
 cd "$WT" && git fetch origin
-git tag ios-v1.2.0 origin/chore/expo-58 && git tag android-v1.2.0 origin/chore/expo-58
-git push origin ios-v1.2.0 android-v1.2.0
+git tag ios-v1.2.2 origin/chore/expo-58 && git tag android-v1.2.2 origin/chore/expo-58
+git push origin ios-v1.2.2 android-v1.2.2
 ```
 
 If the branch is already deleted, tag the same commit, which is the second parent of the pull request's
 merge commit on `stage`:
 
 ```bash
-git fetch origin && M=$(git log origin/stage --merges --grep 'chore/expo-58' -1 --format=%H) && echo "merge: $M, branch tip: $(git rev-parse --short "$M^2")" && git tag ios-v1.2.0 "$M^2" && git tag android-v1.2.0 "$M^2" && git push origin ios-v1.2.0 android-v1.2.0
+git fetch origin && M=$(git log origin/stage --merges --grep 'chore/expo-58' -1 --format=%H) && echo "merge: $M, branch tip: $(git rev-parse --short "$M^2")" && git tag ios-v1.2.2 "$M^2" && git tag android-v1.2.2 "$M^2" && git push origin ios-v1.2.2 android-v1.2.2
 ```
 
 Do H4 before deleting the branch as well, because it also reads `origin/chore/expo-58`.
 
-If the shipped version is 1.2.1, use `ios-v1.2.1` and `android-v1.2.1`.
+If you rebuilt as 1.2.3, use `ios-v1.2.3` and `android-v1.2.3`. Never tag 1.2.0 or 1.2.1: they were
+never released.
 
 ### H4. Check `stage`
 
@@ -670,7 +697,7 @@ git merge-base --is-ancestor origin/chore/expo-58 origin/stage && echo "merged i
 git show origin/stage:traxettle-rush/apps/mobile/release-versions.json
 ```
 
-Expect `merged into stage`, and 1.2.0 for both platforms.
+Expect `merged into stage`, and 1.2.2 for both platforms.
 
 ---
 
@@ -679,20 +706,20 @@ Expect `merged into stage`, and 1.2.0 for both platforms.
 ### I1. Google Play
 
 0. **Policy status first:** Play Console → **Policy and programs → Policy status**. It must show no issue
-   that rejects updates.
+   that rejects updates. **The issue below was resolved on 2026-11-29**; just check nothing new appeared.
    - **On 2026-11-27** it showed *"App must use Google Play Billing Library version 8.0.0 or later"* for
      bundle **34 (1.0.33)**, still active on the **closed testing (Alpha)** track. Play checks every bundle
      that's active on any track.
-   - **Fix:** Test and release → Testing → Closed testing → **Alpha → Pause track**, or promote 1.2.0 (43)
+   - **Fix:** Test and release → Testing → Closed testing → **Alpha → Pause track**, or promote 1.2.2 (45)
      to Alpha too, which replaces it.
-   - **The 1.2.0 bundle itself is fine:** `react-native-purchases` 11 brings RevenueCat Android 11.4.3,
+   - **The 1.2.x bundles themselves are fine:** `react-native-purchases` 11 brings RevenueCat Android 11.4.3,
      which uses Billing Library 9.1.0. 1.1.0 (42) uses 8.x.
 1. **Full description:** no change. It already has the line *"Free trial for new subscribers, where
    offered"*. To check, compare **Grow users → Store presence → Store listings → Default store listing →
    Full description** with `traxettle-rush/play-store-assets/full-description.txt` (3,545 characters).
 2. **Short description:** no change.
 3. **Screenshots and feature graphic:** no change.
-4. **Release:** **Test and release → Testing → Internal testing** → release 1.2.0 (43) → **Promote release
+4. **Release:** **Test and release → Testing → Internal testing** → release 1.2.2 (45) → **Promote release
    → Production**:
    - **Release notes:** the F3 text;
    - **Rollout:** **20%** (recommended: this release changes every native library, and a staged rollout
@@ -701,27 +728,28 @@ Expect `merged into stage`, and 1.2.0 for both platforms.
 5. **Publishing overview → Send changes for review**, if changes are waiting. Google's review takes a few
    hours to about 2 days.
 
-### I2. App Store Connect: version 1.2.0
+### I2. App Store Connect: version 1.2.2
 
-Only once 1.1.0 is released (B1), because App Store Connect has one version in progress at a time.
+1.1.0 is released (2026-11-29), so App Store Connect can take the next version.
 
-1. **Create the version:** Apps → Traxettle → **iOS App +** → **1.2.0**.
-2. **Build:** choose **1.2.0 (<build number>)**. There's no encryption question: the app declares none
+1. **Create the version:** Apps → Traxettle → **iOS App +** → **1.2.2**.
+2. **Build:** choose **1.2.2 (2611291818)**. There's no encryption question: the app declares none
    (`usesNonExemptEncryption: false`).
-3. **What's New in This Version** (269 characters):
+3. **What's New in This Version** (396 characters):
 
    ```text
-   • Ready for iOS 27, including iPhone Duo, closed and open.
+   • Ready for iOS 27, including iPhone Duo.
+   • Setting or entering your PIN on smaller screens no longer hides the Continue button.
+   • Help & Features now has a section for tour organisers.
    • Cancelling Google sign-in now simply takes you back, with no error message.
    • Updated app foundations for better reliability on the latest iPhones and iPads.
    • New Pro subscribers can try Pro free for a week.
    ```
 
-   If the Apple trial (B5) doesn't exist yet, delete the last line.
 4. **Promotional Text:** the B8 text, if you haven't set it already.
 5. **Description:** paste `traxettle-rush/play-store-assets/full-description.txt` (3,545 characters). It
-   now includes *"Free trial for new subscribers, where offered"*, which 1.1.0's App Store text left out. If
-   the Apple trial doesn't exist yet, delete that line. **Then add these two lines at the very end, in every
+   now includes *"Free trial for new subscribers, where offered"*, which 1.1.0's App Store text left out.
+   Keep it: the Apple trial is live. **Then add these two lines at the very end, in every
    localization** (3,693 of 4,000 characters in all). App Review rejected 1.1.0 on 2026-11-27 under 3.1.2
    because the Terms of Use link was missing from the description.
 
@@ -732,11 +760,12 @@ Only once 1.1.0 is released (B1), because App Store Connect has one version in p
 6. **Keywords, Support URL, Marketing URL:** no change.
 7. **Screenshots** (Previews and Screenshots → **View All Sizes in Media Manager**):
    - **iPhone 6.3"** and **iPad 13":** no change;
-   - **iPhone Duo:** upload the G images from `$WT/app-store-assets/iphone-duo-closed/` and
-     `iphone-duo-open/`, in file-name order (01 to 08), the same order as the iPhone set.
+   - **iPhone Duo:** upload the 8 closed images from `$WT/app-store-assets/iphone-duo-closed/`, in
+     file-name order (01 to 08), the same order as the iPhone set. There's no open set for 1.2.2. If the
+     Duo slot insists on the open size as well, leave Duo out: it isn't required until April 2027.
 8. **App Review Information:**
    - **Sign-in information:** no change.
-   - **Notes:** paste this (3,292 of 4,000 characters). Fill in `<SECOND EMAIL>` and `<SECOND PASSWORD>`
+   - **Notes:** paste this (3,410 of 4,000 characters). Fill in `<SECOND EMAIL>` and `<SECOND PASSWORD>`
      in App Store Connect only, never in this file. If no demo video is attached any more, delete the
      last line.
 
@@ -749,7 +778,7 @@ Only once 1.1.0 is released (B1), because App Store Connect has one version in p
      A shared-expense tracker for groups (trips, flatmates, families, events, teams). Members record who paid for what, split it (equal, ratio or exact amounts) and Traxettle proposes the fewest payments to settle up. People pay each other outside the app and record it; the receiver confirms. Traxettle never holds, sends or processes money. "Pool money" records money a group collects first and spends from: "Just me" (one person funds a budget others spend from) or "Several of us" (everyone chips in: a trip kitty, shared fund, club treasury or collection), with approvals, receipts and a ledger (again only as a record).
 
      NEW IN THIS VERSION
-     A platform update: the app is built with the iOS 27 SDK, starts with the scene-based life cycle, and runs full screen on iPad and iPhone Duo. Features, payments and data are unchanged. Traxettle still only records payments.
+     A platform update: the app is built with the iOS 27 SDK, starts with the scene-based life cycle, and runs full screen on iPad and iPhone Duo. Help & Features adds a section for tour organisers, and the PIN screens keep their buttons above the keyboard on small screens. Payments and data are unchanged. Traxettle still only records payments.
 
      WHERE TO LOOK
      1. "Goa Trip (sample)": expenses with splits and receipts, and settlement payments. As the payer tap "I've Paid"; as the receiver (second account) tap "Confirm" or "Mark as Paid".
@@ -787,7 +816,7 @@ Only once 1.1.0 is released (B1), because App Store Connect has one version in p
 curl -s "https://itunes.apple.com/lookup?id=6823113088&country=in" | python3 -c 'import json,sys; r=json.load(sys.stdin)["results"][0]; print(r["version"], r["currentVersionReleaseDate"])'
 ```
 
-That should show `1.2.0`. Play Console → **Test and release → Production** shows 1.2.0 (43) **Available on
+That should show `1.2.2`. Play Console → **Test and release → Production** shows 1.2.2 (45) **Available on
 Google Play** at the rollout percentage.
 
 ### J2. Smoke check on production
@@ -799,9 +828,9 @@ On your phone and on the Mac (App Store or TestFlight build), with your own acco
 
 ### J3. Watch for crashes for a few days
 
-- **Android:** Play Console → **Monitor and improve → Android vitals → Crashes and ANRs**. Compare 43 with
+- **Android:** Play Console → **Monitor and improve → Android vitals → Crashes and ANRs**. Compare 45 with
   42.
-- **iOS:** Xcode → Window → **Organizer → Crashes** (Traxettle, 1.2.0), and App Store Connect →
+- **iOS:** Xcode → Window → **Organizer → Crashes** (Traxettle, 1.2.2), and App Store Connect →
   TestFlight → **Crashes**.
 
 ### J4. Roll Android out further
@@ -812,7 +841,7 @@ a day or two apart, while the vitals stay at 1.1.0's level.
 ### J5. Bring `main` up to date
 
 1. Open https://github.com/vkarkhanis/splitex-app/compare/main...stage?expand=1.
-2. **Title:** `Bring main up to date with stage (1.2.0)`.
+2. **Title:** `Bring main up to date with stage (1.2.2)`.
 3. **Create pull request**, then merge it with **Create a merge commit**.
 
 ### J6. Move the other Mac to Xcode 27 for good
@@ -826,7 +855,7 @@ After that, the macOS 27 upgrade follows the same runbook, §7.
 
 ### J7. Optional clean-up
 
-- Copy the Duo screenshots from `$WT/app-store-assets/` to wherever you keep store assets (this Mac's
+- Copy the Duo screenshots (`$WT/app-store-assets/iphone-duo-closed/`) to wherever you keep store assets (this Mac's
   `app-store-assets/` holds the iPhone and iPad sets), before removing the worktree in J6.
 
 ---
@@ -836,14 +865,14 @@ After that, the macOS 27 upgrade follows the same runbook, §7.
 | Problem | What to do |
 |---|---|
 | A trial check fails (B) | Deactivate the Play offer, or end the Apple offer today (B9). People already in a trial keep it |
-| A hand test fails (E, F) | Don't submit. Fix it on `chore/expo-58`, rebuild iOS (it becomes 1.2.1), then Android |
-| Android crashes after release | Play Console → Production → **Halt rollout**. Fix, then ship 1.2.1 |
-| iOS crashes after release | App Store Connect → the version → **Phased Release → Pause**. Fix, then ship 1.2.1 |
-| App Review rejects 1.2.0 | Read the reason in App Store Connect. A text or metadata fix needs no new build: change it and resubmit. A code fix needs a new build (1.2.1) |
+| A hand test fails (E, F) | Don't submit. Fix it on `chore/expo-58`, rebuild iOS (it becomes 1.2.3), then Android |
+| Android crashes after release | Play Console → Production → **Halt rollout**. Fix, then ship 1.2.3 |
+| iOS crashes after release | App Store Connect → the version → **Phased Release → Pause**. Fix, then ship 1.2.3 |
+| App Review rejects 1.2.2 | Read the reason in App Store Connect. A text or metadata fix needs no new build: change it and resubmit. A code fix needs a new build (1.2.3) |
 | Play rejects the bundle's key | The wrong keystore was used. Check F2 and `apps/mobile/keystore/traxettle-release-key.keystore` |
-| You need a fix for 1.1.0 users before 1.2.0 is out | Build it from the `ios-v1.1.0` / `android-v1.1.0` tags in the other Mac's **main checkout** (Expo 54) with **Xcode 26**, as 1.1.1 |
+| You need a fix for 1.1.0 users before 1.2.2 is out | Build it from the `ios-v1.1.0` / `android-v1.1.0` tags in the other Mac's **main checkout** (Expo 54) with **Xcode 26**, as 1.1.1 |
 
-The 1.2.0 apps change nothing on the server, so there is nothing to roll back there. An API fix deployed with L is rolled back with L6.
+The 1.2.2 apps change nothing on the server, so there is nothing to roll back there. An API fix deployed with L is rolled back with L6.
 
 ---
 
@@ -927,7 +956,7 @@ gcloud run services logs read traxettle-api-prod --project traxettle-prod --regi
   ```bash
   gcloud run services describe traxettle-api-prod --project traxettle-prod --region us-central1 --format=yaml | grep -A1 'name: APP_URL'
   ```
-- **The live app:** open the store app (1.1.0 or 1.2.0) on your phone. Open an event, add an expense
+- **The live app:** open the store app (1.1.0 or 1.2.2) on your phone. Open an event, add an expense
   and delete it. Everything works, and the order stays the same between loads.
 
 ### L5. Record it
@@ -938,7 +967,7 @@ Note the date and the `stage` commit you deployed, for example in the pull reque
 git -C "$MAIN" log --oneline -1 origin/stage
 ```
 
-Then bring `stage` into the 1.2.0 branch, so its pull request into `stage` stays clean (as in C1):
+Then bring `stage` into the release branch, so its pull request into `stage` stays clean (as in C1):
 
 ```bash
 cd "$WT" && git fetch origin && git merge --no-ff origin/stage && git push

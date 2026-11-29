@@ -10,7 +10,7 @@ docs/
 │   ├── Functional.md                — every feature, with its status
 │   └── DEVELOPER_OPTIONS_TESTING.md
 ├── deployment/          — Deploying the API and web (Cloud Run), Play Store, App Store
-│   ├── RELEASE_1.2.0_CHECKLIST.md   — release 1.2.0 (Expo 58, iOS 27 SDK) and switching on the free trial
+│   ├── RELEASE_1.2.2_CHECKLIST.md   — release 1.2.2 (Expo 58, iOS 27 SDK, PIN-screen fix) and switching on the free trial
 │   ├── RELEASE_1.1.0_CHECKLIST.md   — release 1.1.0, from testing to the free trial
 │   ├── RELEASE_MONEY_POOLING.md     — the money-pooling release (Phases 1–3), in order
 │   ├── DEPLOYMENT_RUNBOOK.md

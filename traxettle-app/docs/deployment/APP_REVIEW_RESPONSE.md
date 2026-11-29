@@ -89,7 +89,7 @@ Thank you!
 
 ## 3. App Review Information → Notes — 3289 of 4,000 characters
 
-For 1.2.0, use the updated notes in [RELEASE_1.2.0_CHECKLIST.md](RELEASE_1.2.0_CHECKLIST.md) I2 step 8
+For 1.2.2, use the updated notes in [RELEASE_1.2.2_CHECKLIST.md](RELEASE_1.2.2_CHECKLIST.md) I2 step 8
 (new "NEW IN THIS VERSION" paragraph, plus the free-trial sentence in item 5). The text below is 1.1.0's.
 
 ```text
