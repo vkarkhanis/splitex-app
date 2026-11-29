@@ -77,3 +77,56 @@ export function poolingHelpCard(groupPools: boolean): ProFeature & { tag?: strin
       desc: 'Fund a budget yourself: the people you allow pay from it or claim their own money back, and you approve each spend.',
     };
 }
+
+/** The Help screen's "For Tour Organisers" section: a short intro, the cards, and a closing note. */
+export interface TourOrganiserHelp {
+  intro: string;
+  cards: Array<ProFeature & { tag?: string }>;
+  note: string;
+}
+
+/**
+ * How a tour operator or group leader can use Traxettle, matching the web user guide's
+ * "For Tour Organisers" section. The travellers' kitty is a "Several of us" pool, so it's listed
+ * only where group pools are available.
+ */
+export function tourOrganiserHelp(groupPools: boolean): TourOrganiserHelp {
+  const cards: Array<ProFeature & { tag?: string }> = [
+    {
+      icon: '🧳',
+      title: 'Company-Funded Tours',
+      desc: 'Pool money → Just me (free). Put in the tour’s float and name your guides as spenders, each with an optional limit. Guides record each spend with a receipt, claim back what they pay themselves, and return what they don’t spend. The ledger and exports give your accounts a full record.',
+    },
+  ];
+  if (groupPools) {
+    cards.push({
+      icon: '🎟️',
+      title: 'Travellers Chip In',
+      desc: 'Pool money → Several of us → Kitty, or Collection if the money must be in first. Each traveller pays in for tips, entry fees and shared meals. Make the guide the only spender and choose which spends need approval. What’s left is refunded fairly at the end. Only you need Pro; travellers join free.',
+      tag: 'PRO',
+    });
+  }
+  cards.push(
+    {
+      icon: '➕',
+      title: 'Optional Extras & Families',
+      desc: 'Split an excursion or upgrade only among the travellers who took it. Add a family or couple as a group, so they count as one unit and one person pays for them all.',
+    },
+    {
+      icon: '🌐',
+      title: 'Tours Abroad',
+      desc: 'Enter each cost in the local currency; it’s converted to the tour’s currency and both amounts are shown. You can also settle in the travellers’ home currency at a rate you set.',
+      tag: 'PRO',
+    },
+    {
+      icon: '🧑‍💼',
+      title: 'Your Team & Many Tours',
+      desc: 'Make other staff admins of the event, and name a manager to approve spends and claims. The free plan allows 3 events at a time; Pro gives unlimited events.',
+    },
+  );
+  return {
+    intro: 'Run each tour departure as its own event, and invite your staff and travellers.',
+    cards,
+    note: 'Traxettle records payments; it doesn’t take or send money. Bookings, package prices and invoices stay in your usual tools.',
+  };
+}

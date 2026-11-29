@@ -6,7 +6,7 @@ jest.mock('../api', () => ({ isStagingModeEnabled: () => mockStaging() }));
 const mockEnv = { APP_ENV: 'production' };
 jest.mock('../config/env', () => ({ ENV: mockEnv }));
 
-import { poolingHelpCard, proFeatureList, proReadyMessage, proSummaryLine } from '../utils/proFeatures';
+import { poolingHelpCard, proFeatureList, proReadyMessage, proSummaryLine, tourOrganiserHelp } from '../utils/proFeatures';
 import { useContributorPoolsAvailable } from '../hooks/useContributorPoolsAvailable';
 
 describe('Pro features on mobile (design doc §12)', () => {
@@ -34,6 +34,30 @@ describe('Pro features on mobile (design doc §12)', () => {
     expect(poolingHelpCard(false).desc).not.toMatch(/Pro/);
     expect(poolingHelpCard(true).desc).toMatch(/need Pro for the person who creates them/);
     expect(poolingHelpCard(true).desc).toMatch(/choose who spends and who approves/);
+  });
+});
+
+describe('Help: For Tour Organisers', () => {
+  it('lists the company budget, the travellers’ kitty (Pro), extras, tours abroad (Pro) and the team', () => {
+    const help = tourOrganiserHelp(true);
+    expect(help.cards.map((c) => [c.title, c.tag])).toEqual([
+      ['Company-Funded Tours', undefined],
+      ['Travellers Chip In', 'PRO'],
+      ['Optional Extras & Families', undefined],
+      ['Tours Abroad', 'PRO'],
+      ['Your Team & Many Tours', undefined],
+    ]);
+    expect(help.cards[0].desc).toMatch(/Just me \(free\)/);
+    expect(help.cards[1].desc).toMatch(/Only you need Pro; travellers join free/);
+    expect(help.intro).toMatch(/each tour departure as its own event/);
+    expect(help.note).toMatch(/doesn’t take or send money/);
+  });
+
+  it('leaves out the travellers’ kitty where group pools aren’t available', () => {
+    const titles = tourOrganiserHelp(false).cards.map((c) => c.title);
+    expect(titles).not.toContain('Travellers Chip In');
+    expect(titles).toHaveLength(4);
+    expect(tourOrganiserHelp(false).cards.some((c) => /Several of us/.test(c.desc))).toBe(false);
   });
 });
 

@@ -104,7 +104,7 @@ Conventions:
 ## 6. Mobile (Maestro)
 
 **One-time setup on a Mac:**
-1. Maestro CLI: `curl -Ls "https://get.maestro.mobile.dev" | bash`. It installs to `~/.maestro/bin/maestro`.
+1. Maestro CLI: `curl -Ls "https://get.maestro.mobile.dev" | bash`. It installs to `~/.maestro/bin/maestro`. Xcode 27 needs Maestro 2.12 or later (Xcode 27 has no Simulator.app); run the same command to update.
 2. JDK 21 for the Firebase emulators: `brew install openjdk@21`. The scripts find it in `/opt/homebrew/opt/openjdk@21`; you don't need to change your `PATH`.
 3. The Firebase CLI is fetched with `npx` when needed. Or install it with `npm i -g firebase-tools`.
 
@@ -121,7 +121,7 @@ bash apps/mobile/maestro/scripts/build-test-app.sh android
 It's a **Debug** build:
 - **It loads its JavaScript from Metro,** which the runner starts with the local test settings: local API, Firebase emulators, free tier, mock payments. So code changes need no rebuild.
 - **Its built-in defaults point at the local API** (`localhost:3001`, or `10.0.2.2:3001` on Android).
-- **iOS** builds for the `iPhone 17 Pro` simulator. Pass another name as the second argument.
+- **iOS** builds for the `iPhone 17 Pro` simulator. Pass another name as the second argument. Before building, the script runs React Native's "replace version" steps (Hermes, the prebuilt React Native core and its dependencies) with the scripts and versions the `ios/Pods` project lists, because Xcode's own run of them can fail to download inside its sandbox.
 - **Android** needs an emulator already running.
 - **Without the real Firebase configs,** the iOS build uses the repo's example config. Google Sign-In isn't tested.
 
@@ -177,6 +177,86 @@ Options:
   - **A run that stops printing and never ends** can be the same crash: the runner's log shows *Exception in thread "main" … Request for viewHierarchy failed, code: 500*, and the `maestro` process hangs. Stop the run (Ctrl+C) and rerun.
   - The runner refuses to start if something already listens on its ports (the API port, 8081 for Metro, the emulators' 8080, 9099 and 9199): a leftover server would answer instead of this run's. It stops everything it started when it ends.
 
+### 6.1 App Store screenshots
+
+One command per simulator captures the App Store screenshots with Maestro. It reuses the runner above (emulators, local API, Metro, the safety check), so the same one-time setup applies. The flows live in `apps/mobile/maestro/screenshots/`, outside `flows/`, so the regression run never runs them.
+
+```bash
+bash apps/mobile/maestro/scripts/capture-screenshots.sh "iPhone 17 Pro Expo58"
+```
+
+```bash
+bash apps/mobile/maestro/scripts/capture-screenshots.sh "iPad Pro 13-inch Expo58"
+```
+
+Before the first run:
+- **The iPad simulator:** create it once, if you don't have it. With no runtime named, `simctl` uses the
+  newest one that supports the iPad:
+  ```bash
+  xcrun simctl create "iPad Pro 13-inch Expo58" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB
+  ```
+- **The Debug test app:** install it on that simulator with `build-test-app.sh ios "<simulator>"`. The
+  script stops if the app is missing or is a Release build.
+  - **Expo SDK 58:** `build-test-app.sh` doesn't exit after installing. When it prints *Logs for your
+    project will appear below*, the app is installed. Press Control+C, because it keeps port 8081 busy,
+    which the capture needs.
+- **Port 3001:** if your own API holds it, put `MAESTRO_API_PORT=3011` in front of the command.
+
+What it does:
+1. **Sets a clean status bar** (9:41, full signal and battery) with `xcrun simctl status_bar`, and clears it at the end.
+2. **Starts the Firebase emulators on a new, empty data folder,** so the shots never pick up regression data, and nothing is left behind.
+3. **Seeds the demo data** through the local API (`scripts/seed-screenshots.js`): Anita Rao, Priya Nair and Ravi Kumar, with four events. *Flat 4B — November* has its settlement under way (Ravi has paid, Priya hasn't). *Europe Summer Trip* is spent in euros and settled in rupees. *Aarav's 5th Birthday* has a ₹60,000 budget with one spend waiting for approval. *Goa Getaway* has six expenses. Anita is left on the free plan, so the home screen shows the Pro upgrade banner.
+4. **Signs in as Anita** (`demo.anita@example.com`) and takes 8 screenshots (`screenshots/app-store.yaml`): `01-home`, `02-trip-expenses`, `03-add-expense`, `04-settle-up`, `05-budget`, `06-budget-approvals`, `07-multi-currency`, `08-payment-timeline`. The Upgrade to Pro screen is left out: it shows "Analytics (Coming soon)".
+5. **Checks every image's pixel size** against App Store Connect's sizes, picks the folder from it, and copies the set to `<repo root>/app-store-assets/<class>/` (ignored by git through the root `.gitignore`). A set already there is moved to `<class>.previous-<date-time>`.
+
+| Folder | Pixels (portrait) | App Store Connect class | Simulator |
+|---|---|---|---|
+| `iphone-6.3` | 1206 × 2622 (or 1179 × 2556) | iPhone with Dynamic Island (medium display). **Required.** | iPhone 17 Pro |
+| `iphone-6.9` | 1320 × 2868, 1290 × 2796 or 1260 × 2736 | iPhone with Dynamic Island (large display). Optional | iPhone 17 Pro Max |
+| `ipad-13` | 2064 × 2752 (or 2048 × 2732) | iPad 13". **Required**, because the app runs on iPad | iPad Pro 13-inch (M5) |
+| `iphone-duo-closed` | 1398 × 2034 | iPhone Duo, outer display. **Required from April 2027** for apps built with the iOS 27.1 SDK or later | iPhone Duo, closed |
+| `iphone-duo-open` | 2007 × 2853 | iPhone Duo, inner display. Same | iPhone Duo, open |
+
+Landscape sizes are the same numbers swapped. Each class takes 1 to 10 screenshots, as PNG or JPEG with no transparency. Maestro's PNGs have none, and the script stops if one ever does. Source: [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) (checked 2026-11-27).
+
+Options:
+- **Orientation:** iPads default to landscape, like the 2026-11-04 set, and everything else to portrait. Pass `portrait` or `landscape` as the second argument to change it.
+- **Another output folder:** `SCREENSHOTS_OUT=<folder>`.
+- **Keep Maestro's logs:** `MAESTRO_MODE=artifacts`. If the run fails, the script prints the folder that holds what Maestro saved.
+- **Just the data,** for a hand test: start the stack as for any local run, then `node apps/mobile/maestro/scripts/seed-screenshots.js` (it reads `MAESTRO_API_PORT` and refuses any API that isn't on this Mac).
+
+**iPhone Duo (closed, then open).** Run it on the Mac with Xcode 27.2 and the iOS 27.2 runtime. Maestro can't fold the device, so do one run closed and one open, switching in DeviceHub in between. The script works out which one it got from the pixel size.
+1. Select Xcode 27.2 for this shell (skip if `xcode-select -p` already shows it):
+   ```bash
+   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+   ```
+2. **The simulator.** The other Mac already has one, `iPhone Duo iOS27`. To create it, leave out the
+   runtime:
+   ```bash
+   xcrun simctl create "iPhone Duo iOS27" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo
+   ```
+   The Duo runs only on its own runtime, `iOS-27-2-iPhone19-4`, which comes with Xcode 27.2. The general
+   iOS 27.0 and 27.2 runtimes reject it with "Invalid device type", and with no runtime named, `simctl`
+   picks the Duo's own.
+3. **Install the Debug test app.** This replaces any Release build left from a Release check. When it
+   prints *Logs for your project will appear below*, the app is installed. Press Control+C, because it
+   keeps port 8081 busy.
+   ```bash
+   bash apps/mobile/maestro/scripts/build-test-app.sh ios "iPhone Duo iOS27"
+   ```
+4. **Capture closed.** In DeviceHub, boot **iPhone Duo iOS27** and close it (outer display). Then:
+   ```bash
+   MAESTRO_API_PORT=3011 bash apps/mobile/maestro/scripts/capture-screenshots.sh "iPhone Duo iOS27"
+   ```
+   It should end with `8 screenshots (iphone-duo-closed, 1398x2034)`.
+5. **Capture open.** In DeviceHub, open the device flat (inner display), and run the same command again.
+   It should end with `8 screenshots (iphone-duo-open, 2007x2853)`.
+6. **Look through both folders.**
+   - The images are in `<repo root>/app-store-assets/iphone-duo-closed/` and `iphone-duo-open/`.
+   - If the script stops with *isn't an App Store screenshot size*, the simulator's screen doesn't match
+     Apple's published sizes. Note the size it printed, and check the specifications page again before
+     uploading anything.
+
 ---
 
 ## 7. Coverage map
@@ -190,7 +270,11 @@ These were added afterwards.
 
 ### Where each area stands
 
-Last full check on 2026-11-24: all 7 Maestro flows passed on both platforms (Debug app, local API and Firebase emulators): the iOS simulator (iPhone 17 Pro, iOS 26.5) in about 19 minutes, and the Android emulator (Pixel 10 Pro XL, Android 17) in about 29 minutes.
+Last full check on 2026-11-26, on the Expo SDK 58 upgrade (`chore/expo-58`): all 9 Maestro flows passed on both platforms (Debug app, local API and Firebase emulators).
+- **iOS simulator** (iPhone 17 Pro, iOS 26.5, Xcode 26.5): 8 of 9 flows passed in about 40 minutes. The ninth (`pools/phase3-permissions`) failed once, because iOS's "Save Password?" prompt appeared after the sign-in subflow's 4-second wait while the Mac was busy. It passed when rerun alone.
+- **Android emulator** (Pixel 8 Pro profile, Android 17): all 9 passed in about 52 minutes.
+
+The previous check (2026-11-24, Expo SDK 54) had 7 flows passing on both platforms.
 
 | Area | Unit/API | Web (Playwright) | Mobile (Maestro) |
 |---|---|---|---|

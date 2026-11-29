@@ -1,0 +1,51 @@
+appId: com.traxettle.app
+name: "Screenshots: open an event from the dashboard, scrolling to it on a short screen"
+# env: EVENT (its name). Like ../../subflows/open-event.yaml, but on a short screen (the closed
+# iPhone Duo) the event can be below the fold, or above it after an earlier scroll. The scrolls
+# only run when the event isn't in view.
+---
+- extendedWaitUntil:
+    visible:
+      id: "dashboard-create-event-button"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: ".*${EVENT}.*"
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      notVisible: ".*${EVENT}.*"
+    commands:
+      - scrollUntilVisible:
+          element: ".*${EVENT}.*"
+          direction: DOWN
+          timeout: 10000
+          optional: true
+- runFlow:
+    when:
+      notVisible: ".*${EVENT}.*"
+    commands:
+      - scrollUntilVisible:
+          element: ".*${EVENT}.*"
+          direction: UP
+          timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*${EVENT}.*"
+# A tap while the dashboard is still updating (its budget summaries load a moment later) can be
+# dropped: tap again if the event didn't open.
+- extendedWaitUntil:
+    visible:
+      id: "event-detail-tab-expenses"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: "event-detail-tab-expenses"
+    commands:
+      - tapOn: ".*${EVENT}.*"
+- extendedWaitUntil:
+    visible:
+      id: "event-detail-tab-expenses"
+    timeout: 20000
