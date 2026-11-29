@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { spacing, radii, fontSizes } from '../theme';
 import { useTheme } from '../context/ThemeContext';
-import { poolingHelpCard } from '../utils/proFeatures';
+import { poolingHelpCard, tourOrganiserHelp } from '../utils/proFeatures';
 import { useContributorPoolsAvailable } from '../hooks/useContributorPoolsAvailable';
 
 interface FeatureCard {
@@ -96,10 +96,35 @@ const TIPS = [
 
 export default function HelpScreen() {
   const { theme } = useTheme();
+  const groupPools = useContributorPoolsAvailable();
   // Pooling sits after groups; it mentions "Several of us" as Pro only once released (§12).
-  const pooling = poolingHelpCard(useContributorPoolsAvailable());
+  const pooling = poolingHelpCard(groupPools);
   const features: FeatureCard[] = [FEATURES[0], pooling, ...FEATURES.slice(1)];
+  const tours = tourOrganiserHelp(groupPools);
   const c = theme.colors;
+
+  const renderCard = (f: FeatureCard, key: string) => (
+    <View key={key} style={[styles.featureCard, { backgroundColor: c.surface, shadowColor: c.black }]}>
+      <View style={styles.featureHeader}>
+        <Text style={styles.featureIcon}>{f.icon}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.featureTitle, { color: c.text }]}>{f.title}</Text>
+        </View>
+        {f.tag && (
+          <View style={[
+            styles.featureTag,
+            { backgroundColor: f.tag === 'USP' ? c.primary + '15' : c.warning + '18' },
+          ]}>
+            <Text style={[
+              styles.featureTagText,
+              { color: f.tag === 'USP' ? c.primary : c.warning },
+            ]}>{f.tag}</Text>
+          </View>
+        )}
+      </View>
+      <Text style={[styles.featureDesc, { color: c.textSecondary }]}>{f.desc}</Text>
+    </View>
+  );
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content}>
@@ -114,28 +139,17 @@ export default function HelpScreen() {
 
       {/* Features */}
       <Text style={[styles.sectionTitle, { color: c.text }]}>Features</Text>
-      {features.map((f, i) => (
-        <View key={i} style={[styles.featureCard, { backgroundColor: c.surface, shadowColor: c.black }]}>
-          <View style={styles.featureHeader}>
-            <Text style={styles.featureIcon}>{f.icon}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.featureTitle, { color: c.text }]}>{f.title}</Text>
-            </View>
-            {f.tag && (
-              <View style={[
-                styles.featureTag,
-                { backgroundColor: f.tag === 'USP' ? c.primary + '15' : c.warning + '18' },
-              ]}>
-                <Text style={[
-                  styles.featureTagText,
-                  { color: f.tag === 'USP' ? c.primary : c.warning },
-                ]}>{f.tag}</Text>
-              </View>
-            )}
-          </View>
-          <Text style={[styles.featureDesc, { color: c.textSecondary }]}>{f.desc}</Text>
+      {features.map((f, i) => renderCard(f, `feature-${i}`))}
+
+      {/* For tour organisers */}
+      <View testID="help-tour-organisers">
+        <Text style={[styles.sectionTitle, { color: c.text, marginTop: spacing.xl }]}>For Tour Organisers</Text>
+        <Text style={[styles.sectionIntro, { color: c.textSecondary }]}>{tours.intro}</Text>
+        {tours.cards.map((f, i) => renderCard(f, `tour-${i}`))}
+        <View style={[styles.tipRow, { borderLeftColor: c.warning }]}>
+          <Text style={[styles.tipText, { color: c.textSecondary }]}>{tours.note}</Text>
         </View>
-      ))}
+      </View>
 
       {/* Tips */}
       <Text style={[styles.sectionTitle, { color: c.text, marginTop: spacing.xl }]}>Quick Tips</Text>
@@ -158,6 +172,7 @@ const styles = StyleSheet.create({
   heroTitle: { fontSize: fontSizes.xxl, fontWeight: '800', marginBottom: spacing.xs },
   heroSub: { fontSize: fontSizes.sm, textAlign: 'center', lineHeight: 20, paddingHorizontal: spacing.lg },
   sectionTitle: { fontSize: fontSizes.lg, fontWeight: '700', marginBottom: spacing.md },
+  sectionIntro: { fontSize: fontSizes.sm, lineHeight: 20, marginTop: -spacing.xs, marginBottom: spacing.md },
   featureCard: {
     borderRadius: radii.md,
     padding: spacing.lg,
