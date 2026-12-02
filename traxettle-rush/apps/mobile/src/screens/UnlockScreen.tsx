@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { fontSizes, radii, spacing } from '../theme';
+import PinScreenLayout from '../components/PinScreenLayout';
+
+const PIN_LENGTH = 4;
 
 export default function UnlockScreen() {
   const { theme } = useTheme();
@@ -46,8 +49,15 @@ export default function UnlockScreen() {
     }
   };
 
+  // The number pad has no Return key: close it once the PIN is complete, so Unlock isn't hidden.
+  const handlePinChange = (value: string) => {
+    const next = value.replace(/\D/g, '').slice(0, PIN_LENGTH);
+    setPin(next);
+    if (next.length === PIN_LENGTH && pin.length !== PIN_LENGTH) Keyboard.dismiss();
+  };
+
   return (
-    <View style={[styles.container, { backgroundColor: c.background }]}>
+    <PinScreenLayout testID="unlock-screen" backgroundColor={c.background}>
       <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }]}>
         <Text style={[styles.title, { color: c.text }]}>Unlock Traxettle</Text>
         <Text style={[styles.subtitle, { color: c.textSecondary }]}>
@@ -57,7 +67,7 @@ export default function UnlockScreen() {
         <TextInput
           testID="unlock-pin-input"
           value={pin}
-          onChangeText={(value) => setPin(value.replace(/\D/g, '').slice(0, 4))}
+          onChangeText={handlePinChange}
           keyboardType="number-pad"
           secureTextEntry
           style={[styles.input, { backgroundColor: c.surfaceAlt, borderColor: c.border, color: c.text }]}
@@ -92,16 +102,11 @@ export default function UnlockScreen() {
           </Pressable>
         )}
       </View>
-    </View>
+    </PinScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-  },
   card: {
     borderWidth: 1,
     borderRadius: radii.lg,

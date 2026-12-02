@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { fontSizes, radii, spacing } from '../theme';
+import PinScreenLayout from '../components/PinScreenLayout';
+
+const PIN_LENGTH = 4;
+const digitsOnly = (value: string) => value.replace(/\D/g, '').slice(0, PIN_LENGTH);
 
 export default function SetupPinScreen() {
   const { theme } = useTheme();
@@ -10,6 +15,20 @@ export default function SetupPinScreen() {
   const { setupPin, biometricsAvailable } = useAuth();
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
+  const confirmRef = useRef<TextInputInstance>(null);
+
+  // The number pad has no Return key: move on to the confirm field once the PIN is complete, and
+  // close the keyboard once the confirmation is, so Continue isn't hidden under it.
+  const handlePinChange = (value: string) => {
+    const next = digitsOnly(value);
+    setPin(next);
+    if (next.length === PIN_LENGTH && pin.length !== PIN_LENGTH) confirmRef.current?.focus();
+  };
+  const handleConfirmChange = (value: string) => {
+    const next = digitsOnly(value);
+    setConfirmPin(next);
+    if (next.length === PIN_LENGTH && confirmPin.length !== PIN_LENGTH) Keyboard.dismiss();
+  };
   const [enableBiometrics, setEnableBiometrics] = useState(biometricsAvailable);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -36,7 +55,7 @@ export default function SetupPinScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: c.background }]}>
+    <PinScreenLayout testID="setup-pin-screen" backgroundColor={c.background}>
       <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }]}>
         <Text style={[styles.title, { color: c.text }]}>Secure your app</Text>
         <Text style={[styles.subtitle, { color: c.textSecondary }]}>
@@ -46,7 +65,7 @@ export default function SetupPinScreen() {
         <TextInput
           testID="setup-pin-input"
           value={pin}
-          onChangeText={(value) => setPin(value.replace(/\D/g, '').slice(0, 4))}
+          onChangeText={handlePinChange}
           keyboardType="number-pad"
           secureTextEntry
           style={[styles.input, { backgroundColor: c.surfaceAlt, borderColor: c.border, color: c.text }]}
@@ -55,8 +74,9 @@ export default function SetupPinScreen() {
         />
         <TextInput
           testID="setup-pin-confirm-input"
+          ref={confirmRef}
           value={confirmPin}
-          onChangeText={(value) => setConfirmPin(value.replace(/\D/g, '').slice(0, 4))}
+          onChangeText={handleConfirmChange}
           keyboardType="number-pad"
           secureTextEntry
           style={[styles.input, { backgroundColor: c.surfaceAlt, borderColor: c.border, color: c.text }]}
@@ -92,16 +112,11 @@ export default function SetupPinScreen() {
           {saving ? <ActivityIndicator color={c.white} /> : <Text style={styles.buttonText}>Continue</Text>}
         </Pressable>
       </View>
-    </View>
+    </PinScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-  },
   card: {
     borderWidth: 1,
     borderRadius: radii.lg,
