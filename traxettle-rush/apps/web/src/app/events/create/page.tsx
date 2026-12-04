@@ -13,6 +13,7 @@ import {
   Field,
   Input,
   Label,
+  RequiredMark,
   Select,
   TextArea,
   useToast,
@@ -60,6 +61,11 @@ const ErrorText = styled.div`
   font-size: 12px;
   color: ${(p) => p.theme.colors.error};
   font-weight: 500;
+`;
+
+const RequiredLegend = styled.div`
+  font-size: 12px;
+  color: ${(p) => p.theme.colors.muted};
 `;
 
 const FxSection = styled.div`
@@ -247,8 +253,15 @@ export default function CreateEventPage() {
         </CardHeader>
         <CardBody>
           <Form onSubmit={handleSubmit} data-testid="create-event-form">
+            <RequiredLegend data-testid="create-event-required-legend" aria-label="Fields marked with an asterisk are required">
+              <RequiredMark /> Required fields
+            </RequiredLegend>
+
             <Field>
-              <Label htmlFor="event-name">Event Name</Label>
+              <Label htmlFor="event-name">
+                Event Name
+                <RequiredMark dataTestId="event-name-required" />
+              </Label>
               <Input
                 id="event-name"
                 data-testid="event-name-input"
@@ -256,6 +269,7 @@ export default function CreateEventPage() {
                 value={form.name}
                 onChange={(e) => updateForm({ name: e.target.value })}
                 disabled={loading}
+                aria-required="true"
                 $hasError={Boolean(error) && !form.name}
               />
             </Field>
@@ -274,13 +288,17 @@ export default function CreateEventPage() {
 
             <Row>
               <Field>
-                <Label htmlFor="event-type">Type</Label>
+                <Label htmlFor="event-type">
+                  Type
+                  <RequiredMark dataTestId="event-type-required" />
+                </Label>
                 <Select
                   id="event-type"
                   data-testid="event-type-select"
                   value={form.type}
                   onChange={(e) => updateForm({ type: e.target.value as 'trip' | 'event' })}
                   disabled={loading}
+                  aria-required="true"
                 >
                   <option value="event">Event</option>
                   <option value="trip">Trip</option>
@@ -288,13 +306,17 @@ export default function CreateEventPage() {
               </Field>
 
               <Field>
-                <Label htmlFor="event-currency">Currency</Label>
+                <Label htmlFor="event-currency">
+                  Currency
+                  <RequiredMark dataTestId="event-currency-required" />
+                </Label>
                 <Select
                   id="event-currency"
                   data-testid="event-currency-select"
                   value={form.currency}
                   onChange={(e) => updateForm({ currency: e.target.value })}
                   disabled={loading}
+                  aria-required="true"
                 >
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
@@ -309,7 +331,10 @@ export default function CreateEventPage() {
 
             <Row>
               <Field>
-                <Label htmlFor="event-start-date">Start Date</Label>
+                <Label htmlFor="event-start-date">
+                  Start Date
+                  <RequiredMark dataTestId="event-start-date-required" />
+                </Label>
                 <Input
                   id="event-start-date"
                   data-testid="event-start-date-input"
@@ -318,6 +343,7 @@ export default function CreateEventPage() {
                   value={form.startDate}
                   onChange={(e) => updateForm({ startDate: e.target.value })}
                   disabled={loading}
+                  aria-required="true"
                   $hasError={Boolean(error) && !form.startDate}
                 />
               </Field>
@@ -414,7 +440,10 @@ export default function CreateEventPage() {
                 </Field>
                 {form.fxRateMode === 'predefined' && (
                   <Field>
-                    <Label htmlFor="predefined-fx-rate">1 {form.currency} = ? {form.settlementCurrency}</Label>
+                    <Label htmlFor="predefined-fx-rate">
+                      1 {form.currency} = ? {form.settlementCurrency}
+                      <RequiredMark dataTestId="predefined-fx-rate-required" />
+                    </Label>
                     <Input
                       id="predefined-fx-rate"
                       data-testid="predefined-fx-rate-input"
@@ -425,6 +454,7 @@ export default function CreateEventPage() {
                       value={form.predefinedFxRate}
                       onChange={(e) => updateForm({ predefinedFxRate: e.target.value })}
                       disabled={loading}
+                      aria-required="true"
                     />
                   </Field>
                 )}

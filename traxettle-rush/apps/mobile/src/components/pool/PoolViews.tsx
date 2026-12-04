@@ -18,6 +18,7 @@ import { fontSizes, radii, spacing } from '../../theme';
 import { pickReceiptImage, poolService } from '../../services/pool';
 import type { ImagePickerLike } from '../../services/pool';
 import { getResolvedApiBaseUrl } from '../../api';
+import { FieldLabel } from '../FieldLabel';
 
 // ── Balance meter ─────────────────────────────────────────────────────────
 
@@ -303,7 +304,8 @@ export function FundingStepView({ value, onChange, currency, allowContributorPoo
 
           {needsTarget(preset) && (
             <>
-              <Text style={[s.label, { color: colors.textSecondary, marginTop: spacing.md }]}>{preset === 'sponsor_budget' ? `Total budget (${currency})` : `Amount to collect (${currency})`}</Text>
+              <FieldLabel testID="pool-target-label" required style={[s.label, { color: colors.textSecondary, marginTop: spacing.md }]}
+                label={preset === 'sponsor_budget' ? `Total budget (${currency})` : `Amount to collect (${currency})`} />
               <TextInput testID="pool-target-input" style={input} keyboardType="decimal-pad" value={value.targetAmount}
                 onChangeText={(t) => onChange({ ...value, targetAmount: t })} placeholder="e.g. 800000" placeholderTextColor={colors.muted} />
             </>

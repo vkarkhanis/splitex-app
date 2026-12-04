@@ -21,6 +21,7 @@ import type { FundingChoice } from '@traxettle/shared';
 import { FundingStepView } from '../components/pool/PoolViews';
 import { useContributorPoolsAvailable } from '../hooks/useContributorPoolsAvailable';
 import { FxRatesAttribution } from '../components/FxRatesAttribution';
+import { FieldLabel } from '../components/FieldLabel';
 
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD'];
 
@@ -190,17 +191,20 @@ export default function CreateEventScreen({ navigation }: any) {
     >
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={[styles.heading, { color: colors.text }]}>Create Event</Text>
+      <Text testID="create-event-required-legend" accessibilityLabel="Fields marked with an asterisk are required" style={[styles.requiredLegend, { color: colors.muted }]}>
+        <Text style={{ color: colors.error, fontWeight: '700' }}>*</Text> Required fields
+      </Text>
 
-      <Text style={[styles.label, { color: colors.textSecondary }]}>Event Name</Text>
+      <FieldLabel testID="create-event-name-label" label="Event Name" required style={[styles.label, { color: colors.textSecondary }]} />
       <TextInput testID="create-event-name-input" style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]} value={name} onChangeText={setName} placeholder="e.g. Goa Trip 2025" placeholderTextColor={colors.muted} />
 
-      <Text style={[styles.label, { color: colors.textSecondary }]}>Description (optional)</Text>
+      <FieldLabel testID="create-event-description-label" label="Description (optional)" style={[styles.label, { color: colors.textSecondary }]} />
       <TextInput testID="create-event-description-input" style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]} value={description} onChangeText={setDescription} placeholder="Brief description..." placeholderTextColor={colors.muted} multiline />
 
       {/* Dates */}
       <View style={styles.dateRow}>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.label, { color: colors.textSecondary }]}>Start Date</Text>
+          <FieldLabel testID="create-event-start-date-label" label="Start Date" required style={[styles.label, { color: colors.textSecondary }]} />
           <TouchableOpacity
             style={[styles.dateBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
             onPress={() => openPicker('start')}
@@ -211,7 +215,7 @@ export default function CreateEventScreen({ navigation }: any) {
           </TouchableOpacity>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.label, { color: colors.textSecondary }]}>End Date (optional)</Text>
+          <FieldLabel testID="create-event-end-date-label" label="End Date (optional)" style={[styles.label, { color: colors.textSecondary }]} />
           <TouchableOpacity
             style={[styles.dateBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
             onPress={() => openPicker('end')}
@@ -229,7 +233,7 @@ export default function CreateEventScreen({ navigation }: any) {
       </View>
 
       {/* Type */}
-      <Text style={[styles.label, { color: colors.textSecondary }]}>Type</Text>
+      <FieldLabel testID="create-event-type-label" label="Type" required style={[styles.label, { color: colors.textSecondary }]} />
       <View style={styles.chipRow}>
         {(['event', 'trip'] as const).map(t => (
           <TouchableOpacity
@@ -246,7 +250,7 @@ export default function CreateEventScreen({ navigation }: any) {
       </View>
 
       {/* Currency */}
-      <Text style={[styles.label, { color: colors.textSecondary }]}>Expense Currency</Text>
+      <FieldLabel testID="create-event-currency-label" label="Expense Currency" required style={[styles.label, { color: colors.textSecondary }]} />
       <View style={styles.chipRow}>
         {CURRENCIES.map(cur => (
           <TouchableOpacity
@@ -317,7 +321,7 @@ export default function CreateEventScreen({ navigation }: any) {
           {fxRateMode === 'eod' && <FxRatesAttribution />}
           {fxRateMode === 'predefined' && (
             <>
-              <Text style={[styles.label, { color: colors.textSecondary }]}>1 {currency} = ? {settlementCurrency}</Text>
+              <FieldLabel testID="create-event-fx-rate-label" label={`1 ${currency} = ? ${settlementCurrency}`} required style={[styles.label, { color: colors.textSecondary }]} />
               <TextInput
                 testID="create-event-fx-rate-input"
                 style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]}
@@ -415,7 +419,8 @@ export default function CreateEventScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: spacing.xl, paddingBottom: spacing.xxxl * 2 },
-  heading: { fontSize: fontSizes.xxl, fontWeight: '700', marginBottom: spacing.lg },
+  heading: { fontSize: fontSizes.xxl, fontWeight: '700', marginBottom: spacing.xs },
+  requiredLegend: { fontSize: fontSizes.xs, marginTop: spacing.xs },
   label: { fontSize: fontSizes.sm, fontWeight: '600', marginBottom: spacing.xs, marginTop: spacing.lg },
   proBadge: { fontWeight: '700', fontSize: fontSizes.xs },
   input: {

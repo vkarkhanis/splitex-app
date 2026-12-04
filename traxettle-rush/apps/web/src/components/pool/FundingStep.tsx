@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import styled from 'styled-components';
-import { Field, Input, Label, Select } from '@traxettle/ui';
+import { Field, Input, Label, RequiredMark, Select } from '@traxettle/ui';
 import { POOL_PRESET_LABELS, choosePool } from '@traxettle/shared';
 import type { PoolPreset } from '@traxettle/shared';
 import { CONTRIBUTOR_PRESETS, FundingChoice, needsTarget, withPreset } from './fundingChoice';
@@ -230,8 +230,11 @@ export function FundingStep({ value, onChange, currency, disabled, allowContribu
           <Row>
             {needsTarget(preset) && (
               <Field>
-                <Label htmlFor="pool-target">{preset === 'sponsor_budget' ? `Total budget (${sym.trim()})` : `Amount to collect (${sym.trim()})`}</Label>
-                <Input id="pool-target" data-testid="pool-target-input" type="number" min="0" step="any" inputMode="decimal"
+                <Label htmlFor="pool-target">
+                  {preset === 'sponsor_budget' ? `Total budget (${sym.trim()})` : `Amount to collect (${sym.trim()})`}
+                  <RequiredMark dataTestId="pool-target-required" />
+                </Label>
+                <Input id="pool-target" data-testid="pool-target-input" type="number" min="0" step="any" inputMode="decimal" aria-required="true"
                   value={value.targetAmount} onChange={(e) => set({ targetAmount: e.target.value })} placeholder="e.g. 800000" />
               </Field>
             )}
@@ -273,8 +276,11 @@ export function FundingStep({ value, onChange, currency, disabled, allowContribu
               </Field>
               {value.approval === 'above_threshold' && (
                 <Field>
-                  <Label htmlFor="pool-approval-threshold">Approval needed above ({sym.trim()})</Label>
-                  <Input id="pool-approval-threshold" type="number" min="0" step="any" value={value.approvalThreshold}
+                  <Label htmlFor="pool-approval-threshold">
+                    Approval needed above ({sym.trim()})
+                    <RequiredMark dataTestId="pool-approval-threshold-required" />
+                  </Label>
+                  <Input id="pool-approval-threshold" type="number" aria-required="true" min="0" step="any" value={value.approvalThreshold}
                     onChange={(e) => set({ approvalThreshold: e.target.value })} />
                 </Field>
               )}

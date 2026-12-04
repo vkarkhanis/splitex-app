@@ -1,0 +1,69 @@
+appId: com.traxettle.app
+name: Events — Create Event marks mandatory fields with a red asterisk (TA-15)
+# Required labels end in " *" and read "<label>, required" to screen readers. iOS reports the
+# accessibility label, Android the visible text, so each check accepts either form.
+---
+- evalScript: ${output.runId = Date.now().toString()}
+- runFlow:
+    file: ../../subflows/sign-up.yaml
+    env:
+      NAME: "Required Fields ${output.runId}"
+      EMAIL: "reqfields${output.runId}@example.com"
+
+- tapOn:
+    id: "dashboard-create-event-button"
+- extendedWaitUntil:
+    visible:
+      id: "create-event-required-legend"
+    timeout: 10000
+- assertVisible: ".*Required fields.*"
+
+# Mandatory
+- assertVisible:
+    id: "create-event-name-label"
+    text: "Event Name(, required| \\*)"
+- assertVisible:
+    id: "create-event-start-date-label"
+    text: "Start Date(, required| \\*)"
+
+# Optional fields stay unmarked
+- assertVisible:
+    id: "create-event-description-label"
+    text: "Description \\(optional\\)"
+- assertVisible:
+    id: "create-event-end-date-label"
+    text: "End Date \\(optional\\)"
+
+- scrollUntilVisible:
+    element:
+      id: "create-event-type-label"
+    direction: DOWN
+- assertVisible:
+    id: "create-event-type-label"
+    text: "Type(, required| \\*)"
+
+- scrollUntilVisible:
+    element:
+      id: "create-event-currency-label"
+    direction: DOWN
+- assertVisible:
+    id: "create-event-currency-label"
+    text: "Expense Currency(, required| \\*)"
+
+# Conditionally mandatory: the pool budget once "Pool money" is chosen
+- scrollUntilVisible:
+    element:
+      id: "funding-pool"
+    direction: DOWN
+- tapOn:
+    id: "funding-pool"
+- tapOn:
+    id: "funder-sponsor"
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: "pool-target-label"
+    direction: DOWN
+- assertVisible:
+    id: "pool-target-label"
+    text: "Total budget \\(USD\\)(, required| \\*)"

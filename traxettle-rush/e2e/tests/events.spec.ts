@@ -29,6 +29,38 @@ test.describe('Event Management', () => {
     await expect(page.getByTestId('create-event-submit')).toBeDisabled();
   });
 
+  test('should mark mandatory fields with a red asterisk (TA-15)', async ({ page }) => {
+    await page.goto('/events/create');
+    await expect(page.getByTestId('create-event-required-legend')).toContainText('Required fields');
+
+    const required = [
+      ['event-name', 'event-name-input'],
+      ['event-type', 'event-type-select'],
+      ['event-currency', 'event-currency-select'],
+      ['event-start-date', 'event-start-date-input'],
+    ];
+    for (const [id, control] of required) {
+      const mark = page.locator(`label[for="${id}"] [data-required-mark]`);
+      await expect(mark).toHaveText('*');
+      await expect(mark).toHaveAttribute('aria-hidden', 'true');
+      // Rendered in the theme's error colour, i.e. red rather than the label's text colour.
+      const [r, g, b] = (await mark.evaluate((el) => getComputedStyle(el).color)).match(/\d+/g)!.map(Number);
+      expect(r).toBeGreaterThan(g);
+      expect(r).toBeGreaterThan(b);
+      await expect(page.getByTestId(control)).toHaveAttribute('aria-required', 'true');
+    }
+
+    for (const id of ['event-description', 'event-end-date', 'settlement-currency']) {
+      await expect(page.locator(`label[for="${id}"] [data-required-mark]`)).toHaveCount(0);
+    }
+
+    // Conditionally required: the predefined FX rate, once it is shown.
+    await expect(page.getByTestId('predefined-fx-rate-required')).toHaveCount(0);
+    await page.getByTestId('settlement-currency-select').selectOption('INR');
+    await page.getByTestId('fx-mode-predefined').check();
+    await expect(page.getByTestId('predefined-fx-rate-required')).toBeVisible();
+  });
+
   test('should fill and submit create event form', async ({ page }) => {
     await page.goto('/events/create');
 

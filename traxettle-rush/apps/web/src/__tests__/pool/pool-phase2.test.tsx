@@ -18,6 +18,7 @@ jest.mock('@traxettle/ui', () => {
     Badge: el('span'), Button: el('button'), Card: el('div'), CardBody: el('div'), CardHeader: el('div'),
     CardSubtitle: el('div'), CardTitle: el('h2'), Field: el('div'), Label: el('label'), Select: el('select'),
     Input: ({ $hasError, ...props }: any) => R.createElement('input', props),
+    RequiredMark: ({ dataTestId }: any) => R.createElement('span', { 'aria-hidden': 'true', 'data-testid': dataTestId }, '*'),
     EmptyState: ({ title, description, action }: any) => R.createElement('div', { 'data-testid': 'empty' }, title, description, action),
     Modal: ({ open, children, dataTestId }: any) => (open ? R.createElement('div', { 'data-testid': dataTestId || 'modal' }, children) : null),
     ModalHeader: el('div'), ModalTitle: el('h3'), ModalBody: el('div'), ModalFooter: el('div'),
