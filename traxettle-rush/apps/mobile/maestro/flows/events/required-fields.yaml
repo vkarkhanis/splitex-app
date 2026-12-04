@@ -16,7 +16,9 @@ name: Events — Create Event marks mandatory fields with a red asterisk (TA-15)
     visible:
       id: "create-event-required-legend"
     timeout: 10000
-- assertVisible: ".*Required fields.*"
+- assertVisible:
+    id: "create-event-required-legend"
+    text: "(\\* Required fields|Fields marked with an asterisk are required)"
 
 # Mandatory
 - assertVisible:
