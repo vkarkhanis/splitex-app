@@ -14,6 +14,24 @@ export const Label = styled.label`
   color: ${(p) => p.theme.colors.text};
 `;
 
+const Asterisk = styled.span`
+  color: ${(p) => p.theme.colors.error};
+  margin-left: 3px;
+  font-weight: 700;
+`;
+
+/**
+ * Red asterisk shown after the label of a mandatory field. Hidden from assistive tech: the
+ * control itself carries `aria-required`, so screen readers don't announce "star".
+ */
+export function RequiredMark({ dataTestId }: { dataTestId?: string }) {
+  return (
+    <Asterisk aria-hidden="true" data-required-mark="" data-testid={dataTestId}>
+      *
+    </Asterisk>
+  );
+}
+
 export const Input = styled.input<{ $hasError?: boolean }>`
   border-radius: ${(p) => p.theme.radii.md};
   padding: 11px 14px;

@@ -6,7 +6,7 @@ export type { ToastType, Toast } from './toast/ToastProvider';
 
 export { AppShell } from './components/AppShell';
 export { Button } from './components/Button';
-export { Field, Label, Input, ErrorText } from './components/Input';
+export { Field, Label, Input, ErrorText, RequiredMark } from './components/Input';
 export { Card, CardHeader, CardTitle, CardSubtitle, CardBody } from './components/Card';
 export { Select } from './components/Select';
 export { TextArea } from './components/TextArea';

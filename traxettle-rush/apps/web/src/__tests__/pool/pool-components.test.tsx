@@ -14,6 +14,7 @@ jest.mock('@traxettle/ui', () => {
     Badge: el('span'), Button: el('button'), Card: el('div'), CardBody: el('div'), CardHeader: el('div'),
     CardSubtitle: el('div'), CardTitle: el('h2'), Field: el('div'), Label: el('label'), Select: el('select'),
     Input: ({ $hasError, ...props }: any) => R.createElement('input', props),
+    RequiredMark: ({ dataTestId }: any) => R.createElement('span', { 'aria-hidden': 'true', 'data-testid': dataTestId }, '*'),
     EmptyState: ({ title, description, action }: any) => R.createElement('div', { 'data-testid': 'empty' }, title, description, action),
     Modal: ({ open, children, dataTestId }: any) => (open ? R.createElement('div', { 'data-testid': dataTestId || 'modal' }, children) : null),
     ModalHeader: el('div'), ModalTitle: el('h3'), ModalBody: el('div'), ModalFooter: el('div'),
@@ -131,6 +132,25 @@ describe('FundingStep', () => {
     expect(q('pool-target-input')).not.toBeNull();
     expect(q('pool-per-person-input')).toBeNull();
     expect(q('pool-allow-peer')).toBeNull();
+  });
+
+  it('marks the pool amount and the approval threshold as required (TA-15)', async () => {
+    await render(<Harness onChange={jest.fn()} />);
+    await click(q('funding-pool'));
+    // Contributor presets don't ask for a target, so nothing is marked required yet.
+    expect(q('pool-target-required')).toBeNull();
+    await click(q('funder-sponsor'));
+    expect(q('pool-target-required')).not.toBeNull();
+    expect(q('pool-target-input')!.getAttribute('aria-required')).toBe('true');
+    expect(q('pool-approval-threshold-required')).toBeNull();
+
+    const select = q('pool-approval-select') as HTMLSelectElement;
+    await act(async () => {
+      select.value = 'above_threshold';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(q('pool-approval-threshold-required')).not.toBeNull();
+    expect(container.querySelector('#pool-approval-threshold')!.getAttribute('aria-required')).toBe('true');
   });
 
   it('offers every contributor preset', async () => {
