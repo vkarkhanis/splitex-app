@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginAsMockUser } from '../helpers/auth';
 import { apiRequestWithStatus } from '../helpers/api';
-import { futureDate } from '../helpers/ui';
+import { futureDate, chooseCurrency } from '../helpers/ui';
 
 test.describe('Event Management', () => {
   test.beforeEach(async ({ page }) => {
@@ -56,7 +56,7 @@ test.describe('Event Management', () => {
 
     // Conditionally required: the predefined FX rate, once it is shown.
     await expect(page.getByTestId('predefined-fx-rate-required')).toHaveCount(0);
-    await page.getByTestId('settlement-currency-select').selectOption('INR');
+    await chooseCurrency(page, 'settlement-currency-select', 'INR');
     await page.getByTestId('fx-mode-predefined').check();
     await expect(page.getByTestId('predefined-fx-rate-required')).toBeVisible();
   });
@@ -70,7 +70,7 @@ test.describe('Event Management', () => {
     await page.getByTestId('event-name-input').fill('Playwright Test Trip');
     await page.getByTestId('event-description-input').fill('A trip created by Playwright');
     await page.getByTestId('event-type-select').selectOption('trip');
-    await page.getByTestId('event-currency-select').selectOption('INR');
+    await chooseCurrency(page, 'event-currency-select', 'INR');
     await page.getByTestId('event-start-date-input').fill(start);
     await page.getByTestId('event-end-date-input').fill(end);
 

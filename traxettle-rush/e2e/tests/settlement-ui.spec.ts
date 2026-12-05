@@ -6,7 +6,7 @@
  */
 import { test, expect } from '@playwright/test';
 import * as pool from '../helpers/pool';
-import { confirmDialog, futureDate, openEvent, signIn, splitEvent } from '../helpers/ui';
+import { confirmDialog, futureDate, openEvent, signIn, splitEvent, chooseCurrency } from '../helpers/ui';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -99,9 +99,9 @@ test.describe('Settlement in the browser', () => {
     await page.goto('/events/create');
     await page.getByTestId('event-name-input').fill('New York trip');
     await page.getByTestId('event-type-select').selectOption('trip');
-    await page.getByTestId('event-currency-select').selectOption('USD');
+    await chooseCurrency(page, 'event-currency-select', 'USD');
     await page.getByTestId('event-start-date-input').fill(futureDate());
-    await page.getByTestId('settlement-currency-select').selectOption('INR');
+    await chooseCurrency(page, 'settlement-currency-select', 'INR');
     await page.getByTestId('fx-mode-predefined').check();
     await page.getByTestId('predefined-fx-rate-input').fill('83.5');
     await expect(page.getByText('Multi-currency settlement requires Pro.')).toHaveCount(0);

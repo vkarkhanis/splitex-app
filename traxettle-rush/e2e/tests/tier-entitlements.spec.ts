@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginAsMockUser } from '../helpers/auth';
 import { apiRequest, apiRequestWithStatus, createTestEvent, switchTier } from '../helpers/api';
-import { futureDate } from '../helpers/ui';
+import { futureDate, chooseCurrency } from '../helpers/ui';
 
 test.describe('Tier entitlements', () => {
   test('local tier switch API toggles FX capability for event creation', async () => {
@@ -46,8 +46,8 @@ test.describe('Tier entitlements', () => {
 
     await page.getByTestId('event-name-input').fill('Tier Broadcast Event');
     await page.getByTestId('event-type-select').selectOption('event');
-    await page.getByTestId('event-currency-select').selectOption('USD');
-    await page.getByTestId('settlement-currency-select').selectOption('INR');
+    await chooseCurrency(page, 'event-currency-select', 'USD');
+    await chooseCurrency(page, 'settlement-currency-select', 'INR');
     // The form refuses past start dates.
     await page.getByTestId('event-start-date-input').fill(futureDate(30));
     await page.getByTestId('fx-mode-predefined').check();
