@@ -36,6 +36,7 @@ import { SpenderPermissions } from '../../../components/pool/SpenderPermissions'
 import { poolNoun } from '../../../components/pool/poolFormat';
 import { REIMBURSEMENT_STATUS, REPAYMENT_STATUS, POOL_LEGS_NETTED_NOTE, POOL_LEGS_PAID_SEPARATELY_NOTE, isExpenseVisibleTo, isPoolFundedEvent, isPoolFundedExpense, isPoolSideLeg, originalAmountText, poolExpenseByline, poolLegLabel, reimbursementStatus, repaymentStatus, showsProviderFxRates, deletedPaymentParty, DELETED_USER_NAME } from '@traxettle/shared';
 import { FxRatesAttribution } from '../../../components/FxRatesAttribution';
+import { CurrencySelect } from '../../../components/CurrencySelect';
 import type {
   Event as TraxettleEvent,
   Expense,
@@ -523,6 +524,12 @@ type ActiveTab = 'pool' | 'expenses' | 'participants' | 'groups' | 'invitations'
 const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: '$', EUR: '€', GBP: '£', INR: '₹', JPY: '¥', AUD: 'A$', CAD: 'C$',
 };
+
+/** "$" for USD; other currencies show their code and a space, so amounts read "SGD 12.00". */
+function moneyPrefix(currency?: string): string {
+  if (!currency) return '';
+  return CURRENCY_SYMBOLS[currency] || `${currency} `;
+}
 
 function formatDate(d: any): string {
   if (!d) return '';
@@ -1242,7 +1249,7 @@ export default function EventDetailPage() {
     });
   };
 
-  const currSym = event ? (CURRENCY_SYMBOLS[event.currency] || event.currency) : '$';
+  const currSym = event ? moneyPrefix(event.currency) : '$';
 
   // Helper to resolve userId to display name using enriched participant data
   const getUserName = (userId: string) => {
@@ -1398,7 +1405,7 @@ export default function EventDetailPage() {
         const totalSettlementAmount = planned.reduce((sum, s) => sum + s.amount, 0);
         const hasFx = planned.some(s => s.settlementCurrency && s.settlementCurrency !== s.currency);
         const totalSettlementConverted = hasFx ? planned.reduce((sum, s) => sum + (s.settlementAmount || s.amount), 0) : 0;
-        const fxCurrSym = hasFx ? (CURRENCY_SYMBOLS[(planned[0] as any).settlementCurrency] || (planned[0] as any).settlementCurrency || '') : '';
+        const fxCurrSym = hasFx ? moneyPrefix((planned[0] as any).settlementCurrency) : '';
 
         return (
           <SettlementSection data-testid="settlement-review-section">
@@ -1482,7 +1489,7 @@ export default function EventDetailPage() {
                   {currSym}{s.amount.toFixed(2)}
                   {s.settlementAmount && s.settlementCurrency && s.settlementCurrency !== s.currency && (
                     <span style={{ fontSize: 11, opacity: 0.7, display: 'block' }}>
-                      ≈ {CURRENCY_SYMBOLS[s.settlementCurrency] || s.settlementCurrency}{s.settlementAmount.toFixed(2)}
+                      ≈ {moneyPrefix(s.settlementCurrency)}{s.settlementAmount.toFixed(2)}
                     </span>
                   )}
                 </TransactionAmount>
@@ -1529,7 +1536,7 @@ export default function EventDetailPage() {
         const totalSettlementAmount = planned.reduce((sum, s) => sum + s.amount, 0);
         const hasFx = planned.some(s => s.settlementCurrency && s.settlementCurrency !== s.currency);
         const totalSettlementConverted = hasFx ? planned.reduce((sum, s) => sum + (s.settlementAmount || s.amount), 0) : 0;
-        const fxCurrSym = hasFx ? (CURRENCY_SYMBOLS[(planned[0] as any).settlementCurrency] || (planned[0] as any).settlementCurrency || '') : '';
+        const fxCurrSym = hasFx ? moneyPrefix((planned[0] as any).settlementCurrency) : '';
 
         return (
           <SettlementSection data-testid="settlement-section">
@@ -1622,7 +1629,7 @@ export default function EventDetailPage() {
                     {currSym}{s.amount.toFixed(2)}
                     {s.settlementAmount && s.settlementCurrency && s.settlementCurrency !== s.currency && (
                       <span style={{ fontSize: 11, opacity: 0.7, display: 'block' }}>
-                        ≈ {CURRENCY_SYMBOLS[s.settlementCurrency] || s.settlementCurrency}{s.settlementAmount.toFixed(2)}
+                        ≈ {moneyPrefix(s.settlementCurrency)}{s.settlementAmount.toFixed(2)}
                         {s.fxRate && <span style={{ fontSize: 10 }}> @{s.fxRate}</span>}
                       </span>
                     )}
@@ -1791,7 +1798,7 @@ export default function EventDetailPage() {
               <CardBody>
                 {visibleExpenses.map((expense) => {
                   const isExpanded = expandedExpenseId === expense.id;
-                  const sym = CURRENCY_SYMBOLS[expense.currency] || expense.currency;
+                  const sym = moneyPrefix(expense.currency);
                   const payBack = expense.fundingSource === 'pool_reimbursement'
                     ? reimbursementStatus(expense.poolDraw, legStatusById.get(expense.poolDraw?.settlementId ?? ''), event.status)
                     : null;
@@ -2080,20 +2087,11 @@ export default function EventDetailPage() {
             <Row>
               <Field>
                 <Label htmlFor="edit-currency">Expense Currency</Label>
-                <Select id="edit-currency" data-testid="edit-event-currency" value={editForm.currency} onChange={(e) => setEditForm(f => ({ ...f, currency: e.target.value }))} disabled={editLoading}>
-                  {Object.keys(CURRENCY_SYMBOLS).map(c => (
-                    <option key={c} value={c}>{CURRENCY_SYMBOLS[c]} {c}</option>
-                  ))}
-                </Select>
+                <CurrencySelect id="edit-currency" dataTestId="edit-event-currency" value={editForm.currency} onChange={(currency) => setEditForm(f => ({ ...f, currency }))} disabled={editLoading} />
               </Field>
               <Field>
                 <Label htmlFor="edit-settlement-currency">Settlement Currency <span style={{ fontSize: 10, opacity: 0.6 }}>(Pro)</span></Label>
-                <Select id="edit-settlement-currency" data-testid="edit-event-settlement-currency" value={editForm.settlementCurrency} onChange={(e) => setEditForm(f => ({ ...f, settlementCurrency: e.target.value }))} disabled={editLoading}>
-                  <option value="">Same as expense currency</option>
-                  {Object.keys(CURRENCY_SYMBOLS).map(c => (
-                    <option key={c} value={c}>{CURRENCY_SYMBOLS[c]} {c}</option>
-                  ))}
-                </Select>
+                <CurrencySelect id="edit-settlement-currency" dataTestId="edit-event-settlement-currency" value={editForm.settlementCurrency} onChange={(settlementCurrency) => setEditForm(f => ({ ...f, settlementCurrency }))} emptyLabel="Same as expense currency" disabled={editLoading} />
               </Field>
             </Row>
             <ModalFooter>
@@ -2455,7 +2453,7 @@ export default function EventDetailPage() {
             }
             const totalAmt = plannedNonZero.reduce((sum, s) => sum + s.amount, 0);
             const hasFx = plannedNonZero.some(s => s.settlementCurrency && s.settlementCurrency !== s.currency);
-            const settlCurrSym = hasFx ? (CURRENCY_SYMBOLS[(nonZeroSettlements[0] as any).settlementCurrency] || (nonZeroSettlements[0] as any).settlementCurrency || '') : '';
+            const settlCurrSym = hasFx ? moneyPrefix((nonZeroSettlements[0] as any).settlementCurrency) : '';
             const approvals = (event as any)?.settlementApprovals as Record<string, SettlementApproval> | undefined;
             const approvalEntries = approvals ? Object.entries(approvals) : [];
 
@@ -2486,7 +2484,7 @@ export default function EventDetailPage() {
                   <strong style={{ fontSize: 13, marginBottom: 8, display: 'block' }}>Transactions:</strong>
                   {nonZeroSettlements.map((s) => {
                     const displayAmt = s.settlementAmount && s.settlementCurrency && s.settlementCurrency !== s.currency
-                      ? `${CURRENCY_SYMBOLS[s.settlementCurrency] || s.settlementCurrency}${s.settlementAmount.toFixed(2)}`
+                      ? `${moneyPrefix(s.settlementCurrency)}${s.settlementAmount.toFixed(2)}`
                       : `${currSym}${s.amount.toFixed(2)}`;
                     return (
                       <div key={s.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--color-border, #f0f0f0)' }}>

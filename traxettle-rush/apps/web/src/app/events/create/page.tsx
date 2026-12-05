@@ -22,6 +22,7 @@ import { api } from '../../../utils/api';
 import { useEffect } from 'react';
 import { FundingStep } from '../../../components/pool/FundingStep';
 import { FxRatesAttribution } from '../../../components/FxRatesAttribution';
+import { CurrencySelect } from '../../../components/CurrencySelect';
 import { buildFundingPayload, DEFAULT_FUNDING_CHOICE, validateFundingChoice } from '../../../components/pool/fundingChoice';
 import type { FundingChoice } from '../../../components/pool/fundingChoice';
 import { contributorPoolsAvailable, proRequiredMessage } from '@traxettle/shared';
@@ -310,22 +311,14 @@ export default function CreateEventPage() {
                   Currency
                   <RequiredMark dataTestId="event-currency-required" />
                 </Label>
-                <Select
+                <CurrencySelect
                   id="event-currency"
-                  data-testid="event-currency-select"
+                  dataTestId="event-currency-select"
                   value={form.currency}
-                  onChange={(e) => updateForm({ currency: e.target.value })}
+                  onChange={(currency) => updateForm({ currency })}
                   disabled={loading}
-                  aria-required="true"
-                >
-                  <option value="USD">USD</option>
-                  <option value="EUR">EUR</option>
-                  <option value="GBP">GBP</option>
-                  <option value="INR">INR</option>
-                  <option value="JPY">JPY</option>
-                  <option value="AUD">AUD</option>
-                  <option value="CAD">CAD</option>
-                </Select>
+                  required
+                />
               </Field>
             </Row>
 
@@ -371,22 +364,14 @@ export default function CreateEventPage() {
             <Row>
               <Field>
                 <Label htmlFor="settlement-currency">Settlement Currency (optional)</Label>
-                <Select
+                <CurrencySelect
                   id="settlement-currency"
-                  data-testid="settlement-currency-select"
+                  dataTestId="settlement-currency-select"
                   value={form.settlementCurrency}
-                  onChange={(e) => updateForm({ settlementCurrency: e.target.value })}
+                  onChange={(settlementCurrency) => updateForm({ settlementCurrency })}
+                  emptyLabel="Same as expense currency"
                   disabled={loading}
-                >
-                  <option value="">Same as expense currency</option>
-                  <option value="USD">USD</option>
-                  <option value="EUR">EUR</option>
-                  <option value="GBP">GBP</option>
-                  <option value="INR">INR</option>
-                  <option value="JPY">JPY</option>
-                  <option value="AUD">AUD</option>
-                  <option value="CAD">CAD</option>
-                </Select>
+                />
               </Field>
             </Row>
 

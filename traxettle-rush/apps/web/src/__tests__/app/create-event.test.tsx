@@ -60,12 +60,10 @@ async function renderPage() {
 const q = (testId: string) => container.querySelector(`[data-testid="${testId}"]`) as HTMLElement | null;
 const labelFor = (id: string) => container.querySelector(`label[for="${id}"]`) as HTMLLabelElement;
 
-async function choose(testId: string, value: string) {
-  const select = q(testId) as HTMLSelectElement;
-  await act(async () => {
-    select.value = value;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+/** Picks a currency in a CurrencySelect combobox: open it, then click the option. */
+async function chooseCurrency(testId: string, code: string) {
+  await act(async () => { (q(testId) as HTMLInputElement).focus(); });
+  await act(async () => { q(`${testId}-option-${code}`)!.click(); });
 }
 
 describe('Create Event — required field markers (TA-15)', () => {
@@ -102,11 +100,46 @@ describe('Create Event — required field markers (TA-15)', () => {
     await renderPage();
     expect(q('predefined-fx-rate-required')).toBeNull();
 
-    await choose('settlement-currency-select', 'INR');
+    await chooseCurrency('settlement-currency-select', 'INR');
     expect(q('predefined-fx-rate-required')).toBeNull();
 
     await act(async () => { (q('fx-mode-predefined') as HTMLInputElement).click(); });
     expect(q('predefined-fx-rate-required')).not.toBeNull();
     expect(q('predefined-fx-rate-input')!.getAttribute('aria-required')).toBe('true');
+  });
+});
+
+describe('Create Event — any currency (TA-16)', () => {
+  it('sends a currency beyond the old seven, picked by typing its name', async () => {
+    mockApi.post.mockResolvedValue({ data: { id: 'evt-1' } });
+    await renderPage();
+
+    const setInput = async (testId: string, value: string) => {
+      const input = q(testId) as HTMLInputElement;
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      await act(async () => {
+        setter.call(input, value);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    };
+
+    await setInput('event-name-input', 'Bali');
+    await setInput('event-start-date-input', '2099-01-01');
+    await act(async () => { (q('event-currency-select') as HTMLInputElement).focus(); });
+    await setInput('event-currency-select', 'rupiah');
+    expect(container.querySelectorAll('[data-testid^="event-currency-select-option-"]')).toHaveLength(1);
+    await act(async () => { q('event-currency-select-option-IDR')!.click(); });
+    expect(q('event-currency-select')!.getAttribute('data-value')).toBe('IDR');
+
+    await act(async () => { (q('create-event-form') as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(mockApi.post).toHaveBeenCalledWith('/api/events', expect.objectContaining({ currency: 'IDR' }));
+  });
+
+  it('defaults to USD and leaves the settlement currency blank', async () => {
+    await renderPage();
+    expect(q('event-currency-select')!.getAttribute('data-value')).toBe('USD');
+    expect((q('event-currency-select') as HTMLInputElement).value).toBe('USD — US Dollar');
+    expect(q('settlement-currency-select')!.getAttribute('data-value')).toBe('');
+    expect((q('settlement-currency-select') as HTMLInputElement).value).toBe('Same as expense currency');
   });
 });
