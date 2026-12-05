@@ -6,7 +6,7 @@
  */
 import { test, expect } from '@playwright/test';
 import * as pool from '../helpers/pool';
-import { confirmDialog, futureDate, openEvent, signIn, splitEvent, chooseCurrency } from '../helpers/ui';
+import { confirmDialog, futureDate, openEvent, signIn, splitEvent, chooseCurrency, generateSettlementPlan } from '../helpers/ui';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -124,7 +124,7 @@ test.describe('Settlement in the browser', () => {
     // Settling shows the dollar amount and what it comes to in rupees.
     await page.reload();
     await page.getByTestId('settle-btn').click();
-    await confirmDialog(page, 'Generate Settlement Plan');
+    await generateSettlementPlan(page);
     const [leg] = await pool.settlements(eventId, p.anita);
     expect(leg).toMatchObject({ fromUserId: p.ravi, toUserId: p.anita, amount: 60, settlementCurrency: 'INR', settlementAmount: 5010, fxRate: 83.5 });
     const review = page.getByTestId('settlement-review-section');
