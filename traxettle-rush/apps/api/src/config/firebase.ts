@@ -56,6 +56,19 @@ const firebaseConfig = {
 };
 
 const useFirebaseEmulator = process.env.FIREBASE_USE_EMULATOR === 'true';
+
+/**
+ * FIREBASE_USE_MOCK=true keeps the API on its in-memory store even when `.env.local` holds real
+ * credentials, so local browser tests run the way CI does (TA-17). Honoured only where mock
+ * sign-in is allowed (APP_ENV=local, or NODE_ENV test/development), never in a deployed API.
+ */
+const mockRequested = process.env.FIREBASE_USE_MOCK === 'true';
+const mockAllowedHere =
+  process.env.APP_ENV === 'local' || process.env.NODE_ENV === 'test' || process.env.NODE_ENV === 'development';
+const forceMockServices = mockRequested && mockAllowedHere;
+if (mockRequested && !mockAllowedHere) {
+  console.warn('⚠️ FIREBASE_USE_MOCK is ignored outside local, test and development environments');
+}
 const emulatorProjectId = process.env.FIREBASE_PROJECT_ID || 'traxettle-local';
 const emulatorBucket = process.env.FIREBASE_STORAGE_BUCKET || `${emulatorProjectId}.appspot.com`;
 
@@ -81,7 +94,10 @@ let db: FirebaseFirestore.Firestore;
 let auth: admin.auth.Auth;
 let storage: admin.storage.Storage;
 
-if (useFirebaseEmulator) {
+if (forceMockServices) {
+  console.log('🔧 FIREBASE_USE_MOCK=true: using in-memory mock services');
+  initializeMockServices();
+} else if (useFirebaseEmulator) {
   configureFirebaseEmulatorEnvironment();
   console.log('🧪 Initializing Firebase Admin with Local Emulator Suite');
   try {
@@ -396,12 +412,13 @@ function initializeMockServices() {
 export { db, auth, storage, firebaseApp };
 
 // Helper function to check if we're using mock services
-export const isUsingMockServices = !hasValidCredentials && !useFirebaseEmulator;
+export const isUsingMockServices = forceMockServices || (!hasValidCredentials && !useFirebaseEmulator);
 
 // Export config for debugging
 export const firebaseConfigDebug = {
   hasValidCredentials,
   useFirebaseEmulator,
+  forceMockServices,
   projectId: firebaseConfig.projectId,
   hasClientEmail: !!firebaseConfig.clientEmail,
   hasPrivateKey: !!firebaseConfig.privateKey,

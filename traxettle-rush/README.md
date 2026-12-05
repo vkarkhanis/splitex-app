@@ -149,6 +149,7 @@ Use `.env.example` as base. This table summarizes **why** each key exists.
 |---|---|
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `FIREBASE_STORAGE_BUCKET` | Firebase Admin SDK credentials |
 | `FIREBASE_USE_EMULATOR` | Force API to Firebase emulator suite |
+| `FIREBASE_USE_MOCK` | Force API to its in-memory store, ignoring any credentials (local/test/development only; the Playwright suite sets it) |
 | `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`, `STORAGE_EMULATOR_HOST` | Emulator hosts |
 
 ### Firebase frontend (web)
