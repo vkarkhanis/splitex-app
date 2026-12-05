@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import styled from 'styled-components';
 import {
@@ -90,7 +90,12 @@ export default function InvitationsPage() {
   const [error, setError] = useState('');
   const [mode, setMode] = useState<'latest' | 'active'>('latest');
 
-  const fetchInvitations = useCallback(async (nextMode: 'latest' | 'active' = mode) => {
+  // Only the latest request may update the page: a slow first load must not overwrite the list the
+  // user has since switched to (TA-17). The mode lives in a ref too, so switching it doesn't refetch twice.
+  const requestRef = useRef(0);
+  const modeRef = useRef(mode);
+  const fetchInvitations = useCallback(async (nextMode: 'latest' | 'active' = modeRef.current) => {
+    const request = ++requestRef.current;
     setLoading(true);
     setError('');
     try {
@@ -98,14 +103,17 @@ export default function InvitationsPage() {
         ? '/api/invitations/my?filter=active'
         : '/api/invitations/my?filter=active&limit=5';
       const res = await api.get<Invitation[]>(url);
+      if (request !== requestRef.current) return;
       setInvitations(res.data || []);
+      modeRef.current = nextMode;
       setMode(nextMode);
     } catch (err: any) {
+      if (request !== requestRef.current) return;
       setError(toUserFriendlyError(err));
     } finally {
-      setLoading(false);
+      if (request === requestRef.current) setLoading(false);
     }
-  }, [mode]);
+  }, []);
 
   useEffect(() => { fetchInvitations(); }, [fetchInvitations]);
 
