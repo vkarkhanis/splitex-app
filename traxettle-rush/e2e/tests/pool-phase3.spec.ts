@@ -9,7 +9,7 @@ import { test, expect, Page } from '@playwright/test';
 import { loginAsMockUser } from '../helpers/auth';
 import * as pool from '../helpers/pool';
 import { switchTier } from '../helpers/api';
-import { balances, confirmDialog, expenseByTitle, openEvent, splitEvent, splitRow } from '../helpers/ui';
+import { balances, expenseByTitle, openEvent, splitEvent, splitRow, generateSettlementPlan } from '../helpers/ui';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -259,7 +259,7 @@ test('Phase 3: a dollar dinner in a rupee event, edited to custom shares, settle
   // D6: Anita settles up. Anita and Priya each pay Ravi ₹800.00, shown as about $10.00.
   await openEvent(page, p.anita, eventId);
   await page.getByTestId('settle-btn').click();
-  await confirmDialog(page, 'Generate Settlement Plan');
+  await generateSettlementPlan(page);
   const legs = await pool.settlements(eventId, p.anita);
   expect(legs.map((l: any) => [l.fromUserId, l.toUserId, l.amount, l.settlementCurrency, l.settlementAmount]).sort()).toEqual(
     [[p.anita, p.ravi, 800, 'USD', 10], [p.priya, p.ravi, 800, 'USD', 10]].sort(),

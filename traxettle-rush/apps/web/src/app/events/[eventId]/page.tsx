@@ -678,6 +678,11 @@ export default function EventDetailPage() {
   const closeConfirmModal = () => setConfirmModal(prev => ({ ...prev, open: false }));
 
   // Real-time updates via WebSocket — granular handlers to avoid full page refresh
+  // A group's members in the order they were ticked (the first one represents the group), not the
+  // order the database happens to return participants in, which differs between stores (TA-17).
+  const membersInOrder = (memberIds: string[]) =>
+    memberIds.flatMap((id) => participants.filter((p) => p.userId === id));
+
   const fetchAllRef = useRef<() => void>(() => {});
   useEventSocket(eventId, useCallback((type: string, payload: any) => {
     // Pool balances move with contributions, pool expenses and their payments.
@@ -770,8 +775,12 @@ export default function EventDetailPage() {
   const [editGroupForm, setEditGroupForm] = useState({ name: '', description: '', payerUserId: '', memberIds: [] as string[] });
   const [editGroupLoading, setEditGroupLoading] = useState(false);
 
+  // The full-page spinner is for the first load of an event only. Later refreshes (after an action,
+  // or a live update from someone else) update in place, so an open dialog isn't unmounted halfway
+  // through a multi-step action such as adding money to the pool (TA-17).
+  const loadedEventIdRef = useRef<string | null>(null);
   const fetchAll = useCallback(async () => {
-    setLoading(true);
+    if (loadedEventIdRef.current !== eventId) setLoading(true);
     setError('');
     try {
       const [eventRes, expensesRes, participantsRes, groupsRes, invitationsRes, settlementsRes] = await Promise.all([
@@ -806,6 +815,7 @@ export default function EventDetailPage() {
         setError(err.message || 'Failed to load event');
       }
     } finally {
+      loadedEventIdRef.current = eventId;
       setLoading(false);
     }
   }, [eventId]);
@@ -2195,7 +2205,7 @@ export default function EventDetailPage() {
               <Label htmlFor="group-payer">Payer</Label>
               <Select id="group-payer" data-testid="group-payer-input" value={groupForm.payerUserId} onChange={(e) => setGroupForm(f => ({ ...f, payerUserId: e.target.value }))} disabled={groupLoading}>
                 <option value="">Select payer...</option>
-                {participants.filter(p => groupForm.memberIds.includes(p.userId)).map(p => (
+                {membersInOrder(groupForm.memberIds).map(p => (
                   <option key={p.userId} value={p.userId}>{p.displayName || p.email || p.userId}</option>
                 ))}
               </Select>
@@ -2256,7 +2266,7 @@ export default function EventDetailPage() {
               <Label htmlFor="edit-group-payer">Payer</Label>
               <Select id="edit-group-payer" data-testid="edit-group-payer-input" value={editGroupForm.payerUserId} onChange={(e) => setEditGroupForm(f => ({ ...f, payerUserId: e.target.value }))} disabled={editGroupLoading}>
                 <option value="">Select payer...</option>
-                {participants.filter(p => editGroupForm.memberIds.includes(p.userId)).map(p => (
+                {membersInOrder(editGroupForm.memberIds).map(p => (
                   <option key={p.userId} value={p.userId}>{p.displayName || p.email || p.userId}</option>
                 ))}
               </Select>

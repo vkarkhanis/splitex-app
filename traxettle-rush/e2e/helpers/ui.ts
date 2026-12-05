@@ -29,6 +29,15 @@ export async function confirmDialog(page: Page, title: string) {
 }
 
 /**
+ * Confirms "Generate Settlement Plan" and waits until the page shows the plan. The dialog closes
+ * before the request is sent, so reading the settlements straight away can find none yet (TA-17).
+ */
+export async function generateSettlementPlan(page: Page) {
+  await confirmDialog(page, 'Generate Settlement Plan');
+  await expect(page.getByTestId('settlement-review-section')).toBeVisible({ timeout: 15_000 });
+}
+
+/**
  * Picks a currency in one of the searchable currency comboboxes (TA-16): opens it, types the code
  * to filter, clicks the match, and checks it was taken. `code` '' picks the blank choice.
  */

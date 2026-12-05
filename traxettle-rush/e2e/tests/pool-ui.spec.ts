@@ -235,4 +235,32 @@ test.describe('Money pooling through the UI', () => {
     expect([paid.status, paid.paymentReference]).toEqual(['completed', 'UPI-TAXI-1']);
     expect((await pool.event(eventId, p.anita)).status).toBe('active');
   });
+
+  test('a live update from someone else refreshes the page in place, leaving an open dialog and its typing alone (TA-17)', async ({ page }) => {
+    const p = await pool.cast('live-update', { anitaPro: true });
+    const eventId = await pool.createPool(p.anita, 'Hampi kitty', { preset: 'trip_kitty', defaultContributionMinor: 200_000 });
+    await pool.join(eventId, p.anita, p.ravi);
+    await pool.join(eventId, p.anita, p.priya);
+
+    // Ravi starts adding money...
+    await openPool(page, p.ravi, eventId);
+    await page.getByTestId('pool-add-money').click();
+    const amountModal = page.getByTestId('pool-amount-modal');
+    await page.getByTestId('pool-amount-input').fill('500');
+    await page.getByTestId('top-up-gift').check();
+
+    // ...while Priya adds some from her phone. Ravi's pool shows it without reloading the page.
+    const priyaTopUp = await pool.call<any>('POST', `/api/pools/event/${eventId}/top-ups`, p.priya, { amountMinor: 30_000 });
+    await expect(page.getByTestId(`contribution-${priyaTopUp.id}`)).toBeAttached({ timeout: 15_000 });
+    await expect(page.getByText('Loading event details...')).toHaveCount(0);
+    await expect(amountModal).toBeVisible();
+    await expect(page.getByTestId('pool-amount-input')).toHaveValue('500');
+    await expect(page.getByTestId('top-up-gift')).toBeChecked();
+
+    // His own top-up is two calls (add, then mark as sent); the dialog stays until both are done.
+    await page.getByTestId('pool-amount-submit').click();
+    await expect(amountModal).toHaveCount(0);
+    const gift = await contributionOf(eventId, p.anita, p.ravi, 'top_up');
+    expect(gift).toMatchObject({ gift: true, status: 'initiated', claimedMinor: 50_000 });
+  });
 });

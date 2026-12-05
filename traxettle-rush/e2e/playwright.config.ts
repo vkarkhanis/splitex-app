@@ -31,9 +31,12 @@ export default defineConfig({
     },
   ],
   // `npm run dev` rather than `rushx dev`, so CI doesn't need a global Rush.
+  // FIREBASE_USE_MOCK keeps the API on its in-memory store, as in CI, even when `.env.local` holds
+  // real Firebase credentials: local runs must not read or write a real project (TA-17). The blank
+  // SMTP settings keep `.env.local`'s mail account unused, so invitation emails are only logged.
   webServer: [
     {
-      command: 'cd ../apps/api && APP_ENV=local PORT=3201 INTERNAL_TIER_SWITCH_ENABLED=true PAYMENT_ALLOW_REAL_IN_NON_PROD=false npm run dev',
+      command: 'cd ../apps/api && APP_ENV=local FIREBASE_USE_MOCK=true SMTP_SERVICE= SMTP_HOST= PORT=3201 INTERNAL_TIER_SWITCH_ENABLED=true PAYMENT_ALLOW_REAL_IN_NON_PROD=false npm run dev',
       port: 3201,
       timeout: CI ? 120000 : 30000,
       reuseExistingServer: false,

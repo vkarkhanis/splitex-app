@@ -5,7 +5,7 @@
  */
 import { test, expect } from '@playwright/test';
 import * as pool from '../helpers/pool';
-import { confirmDialog, expenseByTitle, openEvent, splitEvent, splitRow } from '../helpers/ui';
+import { expenseByTitle, openEvent, splitEvent, splitRow, generateSettlementPlan } from '../helpers/ui';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -56,7 +56,7 @@ test('a couple as one group: made in the dialog, split as one entity; its repres
 
   // Settling: the group owes Anita, and needs one approval for the two of them.
   await page.getByTestId('settle-btn').click();
-  await confirmDialog(page, 'Generate Settlement Plan');
+  await generateSettlementPlan(page);
   const [leg] = await pool.settlements(eventId, p.anita);
   expect(leg).toMatchObject({ fromEntityType: 'group', fromEntityId: group.id, fromUserId: p.priya, toUserId: p.anita, amount: 1500 });
   const review = page.getByTestId('settlement-review-section');

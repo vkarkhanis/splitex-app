@@ -6,6 +6,7 @@ describe('config/firebase', () => {
     jest.clearAllMocks();
     process.env = { ...envBackup };
     delete process.env.FIREBASE_USE_EMULATOR;
+    delete process.env.FIREBASE_USE_MOCK;
     delete process.env.FIREBASE_PROJECT_ID;
     delete process.env.FIREBASE_CLIENT_EMAIL;
     delete process.env.FIREBASE_PRIVATE_KEY;
@@ -180,6 +181,64 @@ describe('config/firebase', () => {
       credential: { certConfig: expect.objectContaining({ projectId: 'traxettle-prod' }) },
       projectId: 'traxettle-prod',
       storageBucket: 'traxettle-prod.appspot.com',
+    });
+  });
+
+  describe('FIREBASE_USE_MOCK (TA-17)', () => {
+    const realCredentials = () => {
+      process.env.FIREBASE_PROJECT_ID = 'traxettle-test';
+      process.env.FIREBASE_CLIENT_EMAIL = 'svc@traxettle-test.iam.gserviceaccount.com';
+      process.env.FIREBASE_PRIVATE_KEY = 'line1\\nline2';
+    };
+
+    it('keeps a local API on the in-memory store even with real credentials and the emulator flag set', async () => {
+      const mocks = mockFirebaseAdmin();
+      realCredentials();
+      process.env.FIREBASE_USE_EMULATOR = 'true';
+      process.env.FIREBASE_USE_MOCK = 'true';
+      process.env.APP_ENV = 'local';
+
+      const firebase = require('../../config/firebase');
+
+      expect(firebase.isUsingMockServices).toBe(true);
+      expect(firebase.firebaseConfigDebug.forceMockServices).toBe(true);
+      expect(mocks.cert).not.toHaveBeenCalled();
+      expect(mocks.initializeApp).toHaveBeenCalledTimes(1);
+      expect(mocks.initializeApp).toHaveBeenCalledWith(expect.anything(), 'mock-app');
+      expect(process.env.FIRESTORE_EMULATOR_HOST).toBeUndefined();
+
+      const ref = firebase.db.collection('users').doc('u1');
+      await ref.set({ name: 'Anita' });
+      expect((await ref.get()).data()).toEqual({ name: 'Anita' });
+    });
+
+    it('is ignored outside local, test and development, so a deployed API still uses Firebase', async () => {
+      const mocks = mockFirebaseAdmin();
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      realCredentials();
+      process.env.FIREBASE_USE_MOCK = 'true';
+      process.env.APP_ENV = 'production';
+      process.env.NODE_ENV = 'production';
+
+      const firebase = require('../../config/firebase');
+
+      expect(firebase.isUsingMockServices).toBe(false);
+      expect(firebase.firebaseConfigDebug.forceMockServices).toBe(false);
+      expect(mocks.cert).toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('FIREBASE_USE_MOCK is ignored'));
+      warn.mockRestore();
+    });
+
+    it.each(['false', '1', 'TRUE', ''])('does nothing when set to %p', async (value) => {
+      const mocks = mockFirebaseAdmin();
+      realCredentials();
+      process.env.FIREBASE_USE_MOCK = value;
+      process.env.APP_ENV = 'local';
+
+      const firebase = require('../../config/firebase');
+
+      expect(firebase.isUsingMockServices).toBe(false);
+      expect(mocks.cert).toHaveBeenCalled();
     });
   });
 });
