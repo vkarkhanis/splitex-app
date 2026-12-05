@@ -770,8 +770,12 @@ export default function EventDetailPage() {
   const [editGroupForm, setEditGroupForm] = useState({ name: '', description: '', payerUserId: '', memberIds: [] as string[] });
   const [editGroupLoading, setEditGroupLoading] = useState(false);
 
+  // The full-page spinner is for the first load of an event only. Later refreshes (after an action,
+  // or a live update from someone else) update in place, so an open dialog isn't unmounted halfway
+  // through a multi-step action such as adding money to the pool (TA-17).
+  const loadedEventIdRef = useRef<string | null>(null);
   const fetchAll = useCallback(async () => {
-    setLoading(true);
+    if (loadedEventIdRef.current !== eventId) setLoading(true);
     setError('');
     try {
       const [eventRes, expensesRes, participantsRes, groupsRes, invitationsRes, settlementsRes] = await Promise.all([
@@ -806,6 +810,7 @@ export default function EventDetailPage() {
         setError(err.message || 'Failed to load event');
       }
     } finally {
+      loadedEventIdRef.current = eventId;
       setLoading(false);
     }
   }, [eventId]);
