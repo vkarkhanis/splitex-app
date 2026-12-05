@@ -341,6 +341,63 @@ describe('GET /api/events/:eventId', () => {
   });
 });
 
+describe('POST/PUT /api/events — currency codes (TA-16)', () => {
+  const create = (body: Record<string, unknown>) => request(createApp())
+    .post('/api/events')
+    .set('Authorization', 'Bearer mock-user-1')
+    .send({ name: 'Trip', type: 'trip', startDate: '2026-06-01', ...body });
+
+  it.each(['SGD', 'KWD', 'VND', 'ZAR', 'BRL'])('creates an event in %s, beyond the old seven', async (currency) => {
+    const res = await create({ currency });
+    expect(res.status).toBe(201);
+    expect(res.body.data.currency).toBe(currency);
+  });
+
+  it.each(['XYZ', 'usd', 'US', 'USDD', ' USD'])('refuses the expense currency %p', async (currency) => {
+    const res = await create({ currency });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('CURRENCY_INVALID');
+  });
+
+  it('refuses a non-string currency without echoing the whole value', async () => {
+    const res = await create({ currency: { $gt: '' } });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('CURRENCY_INVALID');
+  });
+
+  it('refuses an unknown settlement currency and accepts a blank one', async () => {
+    const bad = await create({ currency: 'USD', settlementCurrency: 'ABC' });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error).toContain('settlement currency');
+
+    const blank = await create({ currency: 'USD', settlementCurrency: '' });
+    expect(blank.status).toBe(201);
+  });
+
+  it('checks only the currency fields an update changes', async () => {
+    mockEvents['evt-cur'] = {
+      name: 'Legacy', type: 'event', startDate: '2025-01-01', currency: 'LEGACY', status: 'active',
+      createdBy: 'mock-user-1', admins: ['mock-user-1'],
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    };
+    const put = (body: Record<string, unknown>) => request(createApp())
+      .put('/api/events/evt-cur')
+      .set('Authorization', 'Bearer mock-user-1')
+      .send(body);
+
+    // The edit form resends the saved currency: not a change, so not refused.
+    expect((await put({ name: 'Renamed', currency: 'LEGACY' })).status).toBe(200);
+
+    const bad = await put({ currency: 'NOPE' });
+    expect(bad.status).toBe(400);
+    expect(bad.body.code).toBe('CURRENCY_INVALID');
+
+    const ok = await put({ currency: 'THB' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.currency).toBe('THB');
+  });
+});
+
 describe('PUT /api/events/:eventId', () => {
   it('should return 404 for non-existent event', async () => {
     const app = createApp();

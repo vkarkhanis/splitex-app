@@ -1,0 +1,91 @@
+appId: com.traxettle.app
+name: Events — create an event in any currency from the searchable list (TA-16)
+# The seven popular currencies stay as chips; "More…" opens every ISO 4217 currency, filtered by
+# code or name as you type. The picked one joins the chips as selected and the event saves in it.
+---
+- evalScript: ${output.runId = Date.now().toString()}
+- runFlow:
+    file: ../../subflows/sign-up.yaml
+    env:
+      NAME: "Any Currency ${output.runId}"
+      EMAIL: "anycur${output.runId}@example.com"
+
+- tapOn:
+    id: "dashboard-create-event-button"
+- tapOn:
+    id: "create-event-name-input"
+- inputText: "Singapore ${output.runId}"
+- pressKey: Enter
+
+# The quick picks are still there, USD chosen by default.
+- scrollUntilVisible:
+    element:
+      id: "create-event-currency-more"
+    direction: DOWN
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible:
+    id: "create-event-currency-USD"
+- assertVisible:
+    id: "create-event-currency-CAD"
+- assertNotVisible:
+    id: "create-event-currency-SGD"
+
+# Search the full list by name; nothing matches gibberish.
+- tapOn:
+    id: "create-event-currency-more"
+- extendedWaitUntil:
+    visible:
+      id: "create-event-currency-search"
+    timeout: 5000
+- tapOn:
+    id: "create-event-currency-search"
+- inputText: "qqqq"
+- assertVisible:
+    id: "create-event-currency-no-match"
+- eraseText: 10
+- inputText: "singapore"
+- extendedWaitUntil:
+    visible:
+      id: "create-event-currency-option-SGD"
+    timeout: 5000
+- assertNotVisible:
+    id: "create-event-currency-option-USD"
+- tapOn:
+    id: "create-event-currency-option-SGD"
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# The sheet has closed and SGD is now the selected chip.
+- assertNotVisible:
+    id: "create-event-currency-search"
+- assertVisible:
+    id: "create-event-currency-SGD"
+    selected: true
+
+# Settle in the same currency, then create.
+- scrollUntilVisible:
+    element:
+      id: "create-event-settlement-same"
+    direction: DOWN
+- tapOn:
+    id: "create-event-settlement-same"
+- scrollUntilVisible:
+    element:
+      id: "create-event-submit-button"
+    direction: DOWN
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "create-event-submit-button"
+- tapOn:
+    text: "OK"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "event-detail-tab-expenses"
+    timeout: 20000
+
+# The event's header shows its currency.
+- assertVisible:
+    text: ".*· SGD"

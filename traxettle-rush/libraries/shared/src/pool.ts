@@ -691,11 +691,18 @@ export function parseEntityKey(key: string): PoolEntityRef {
 
 // ── Money ─────────────────────────────────────────────────────────────────
 
-const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND', 'CLP', 'ISK', 'UGX', 'XAF', 'XOF']);
+/** ISO 4217 currencies with no minor unit. */
+const ZERO_DECIMAL_CURRENCIES = new Set([
+  'BIF', 'CLP', 'DJF', 'GNF', 'ISK', 'JPY', 'KMF', 'KRW', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
+]);
+/** ISO 4217 currencies with three minor-unit digits (1 dinar = 1000 fils). */
+const THREE_DECIMAL_CURRENCIES = new Set(['BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND']);
 
-/** Number of minor-unit digits for an ISO-4217 code (JPY ⇒ 0, most ⇒ 2). */
+/** Number of minor-unit digits for an ISO-4217 code (JPY ⇒ 0, KWD ⇒ 3, most ⇒ 2). */
 export function currencyExponent(currency: string): number {
-  return ZERO_DECIMAL_CURRENCIES.has(String(currency || '').toUpperCase()) ? 0 : 2;
+  const code = String(currency || '').toUpperCase();
+  if (ZERO_DECIMAL_CURRENCIES.has(code)) return 0;
+  return THREE_DECIMAL_CURRENCIES.has(code) ? 3 : 2;
 }
 
 /** Major → minor units, rounding half away from zero and immune to 1.005×100 drift. */

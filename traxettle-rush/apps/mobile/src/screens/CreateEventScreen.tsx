@@ -22,8 +22,7 @@ import { FundingStepView } from '../components/pool/PoolViews';
 import { useContributorPoolsAvailable } from '../hooks/useContributorPoolsAvailable';
 import { FxRatesAttribution } from '../components/FxRatesAttribution';
 import { FieldLabel } from '../components/FieldLabel';
-
-const CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD'];
+import { CurrencyChooser } from '../components/CurrencyChooser';
 
 export default function CreateEventScreen({ navigation }: any) {
   const { theme } = useTheme();
@@ -251,18 +250,16 @@ export default function CreateEventScreen({ navigation }: any) {
 
       {/* Currency */}
       <FieldLabel testID="create-event-currency-label" label="Expense Currency" required style={[styles.label, { color: colors.textSecondary }]} />
-      <View style={styles.chipRow}>
-        {CURRENCIES.map(cur => (
-          <TouchableOpacity
-            key={cur}
-            testID={`create-event-currency-${cur}`}
-            style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, currency === cur && { borderColor: colors.primary, backgroundColor: colors.primary + '15' }]}
-            onPress={() => setCurrency(cur)}
-          >
-            <Text style={[styles.chipText, { color: colors.text }, currency === cur && { color: colors.primary, fontWeight: '600' }]}>{cur}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <CurrencyChooser
+        testIDPrefix="create-event-currency"
+        title="Expense currency"
+        value={currency}
+        onChange={(next) => {
+          setCurrency(next);
+          // Settling in the expense currency is "Same": don't leave a choice no chip shows.
+          if (next === settlementCurrency) setSettlementCurrency('');
+        }}
+      />
 
       <FundingStepView value={funding} onChange={setFunding} currency={currency} allowContributorPools={allowContributorPools}
         contributorPoolsLocked={groupPoolsLocked} onUpgrade={() => navigation.navigate('ProUpgrade')} />
@@ -272,25 +269,24 @@ export default function CreateEventScreen({ navigation }: any) {
         Settlement Currency (optional)
         {!canUseFx && <Text style={[styles.proBadge, { color: colors.warning }]}> PRO</Text>}
       </Text>
-      <View style={styles.chipRow}>
-        <TouchableOpacity
-          testID="create-event-settlement-same"
-          style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, !settlementCurrency && { borderColor: colors.primary, backgroundColor: colors.primary + '15' }]}
-          onPress={() => setSettlementCurrency('')}
-        >
-          <Text style={[styles.chipText, { color: colors.text }, !settlementCurrency && { color: colors.primary, fontWeight: '600' }]}>Same</Text>
-        </TouchableOpacity>
-        {CURRENCIES.filter(cur => cur !== currency).map(cur => (
+      <CurrencyChooser
+        testIDPrefix="create-event-settlement"
+        title="Settlement currency"
+        value={settlementCurrency}
+        onChange={setSettlementCurrency}
+        exclude={currency}
+        leading={(
           <TouchableOpacity
-            key={cur}
-            testID={`create-event-settlement-${cur}`}
-            style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, settlementCurrency === cur && { borderColor: colors.primary, backgroundColor: colors.primary + '15' }]}
-            onPress={() => setSettlementCurrency(cur)}
+            testID="create-event-settlement-same"
+            accessibilityRole="radio"
+            accessibilityState={{ selected: !settlementCurrency }}
+            style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, !settlementCurrency && { borderColor: colors.primary, backgroundColor: colors.primary + '15' }]}
+            onPress={() => setSettlementCurrency('')}
           >
-            <Text style={[styles.chipText, { color: colors.text }, settlementCurrency === cur && { color: colors.primary, fontWeight: '600' }]}>{cur}</Text>
+            <Text style={[styles.chipText, { color: colors.text }, !settlementCurrency && { color: colors.primary, fontWeight: '600' }]}>Same</Text>
           </TouchableOpacity>
-        ))}
-      </View>
+        )}
+      />
 
       {/* FX Settings */}
       {needsFx && (

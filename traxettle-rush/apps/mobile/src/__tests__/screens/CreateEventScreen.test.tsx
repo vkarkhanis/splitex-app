@@ -105,3 +105,69 @@ describe('CreateEventScreen — required field markers (TA-15)', () => {
     expect(byId('pool-target-label').props.accessibilityLabel).toBe('Total budget (USD), required');
   });
 });
+
+describe('CreateEventScreen — any currency (TA-16)', () => {
+  const { api } = jest.requireMock('../../api') as { api: { post: jest.Mock } };
+  const { Alert } = jest.requireMock('react-native') as { Alert: { alert: jest.Mock } };
+  const press = async (id: string) => { await act(async () => { byId(id).props.onPress(); }); };
+  const type = async (id: string, text: string) => { await act(async () => { byId(id).props.onChangeText(text); }); };
+
+  it('keeps the seven quick-pick chips and a "More…" chip', async () => {
+    await mount();
+    for (const code of ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD']) expect(byId(`create-event-currency-${code}`)).toBeDefined();
+    expect(byId('create-event-currency-more')).toBeDefined();
+    expect(byId('create-event-currency-USD').props.accessibilityState).toEqual({ selected: true });
+  });
+
+  it('creates an event in a currency picked from the searchable list', async () => {
+    api.post.mockResolvedValue({ data: { id: 'evt-1' } });
+    await mount();
+    await type('create-event-name-input', 'Bali');
+    await press('create-event-currency-more');
+    await type('create-event-currency-search', 'rupiah');
+    expect(byId('create-event-currency-option-IDR')).toBeDefined();
+    expect(byId('create-event-currency-option-USD')).toBeUndefined();
+    await press('create-event-currency-option-IDR');
+
+    // The list closes and the picked currency shows as the selected chip.
+    const sheetModal = renderer.root.findAll((n) => (n.type as unknown) === 'Modal'
+      && n.findAll((m) => m.props.testID === 'create-event-currency-sheet').length > 0)[0];
+    expect(sheetModal.props.visible).toBe(false);
+    expect(byId('create-event-currency-IDR').props.accessibilityState).toEqual({ selected: true });
+    expect(byId('create-event-currency-USD').props.accessibilityState).toEqual({ selected: false });
+
+    await press('create-event-submit-button');
+    expect(api.post).toHaveBeenCalledWith('/api/events', expect.objectContaining({ currency: 'IDR' }));
+    expect(Alert.alert).toHaveBeenCalledWith('Success', '"Bali" created.');
+  });
+
+  it('offers every currency but the expense one for settlement, and resets it when they match', async () => {
+    await mount();
+    await press('create-event-settlement-more');
+    expect(byId('create-event-settlement-option-USD')).toBeUndefined();
+    await type('create-event-settlement-search', 'sgd');
+    await press('create-event-settlement-option-SGD');
+    expect(byId('create-event-settlement-SGD').props.accessibilityState).toEqual({ selected: true });
+    expect(byId('create-event-fx-mode-predefined')).toBeDefined();
+
+    // Choosing SGD as the expense currency too means settling in the same currency.
+    await press('create-event-currency-more');
+    await type('create-event-currency-search', 'SGD');
+    await press('create-event-currency-option-SGD');
+    expect(byId('create-event-settlement-same').props.accessibilityState).toEqual({ selected: true });
+    expect(byId('create-event-settlement-SGD')).toBeUndefined();
+    expect(byId('create-event-fx-mode-predefined')).toBeUndefined();
+  });
+
+  it('says when no currency matches and closes without changing anything', async () => {
+    await mount();
+    await press('create-event-currency-more');
+    await type('create-event-currency-search', 'qqqq');
+    expect(textOf(byId('create-event-currency-no-match'))).toContain('qqqq');
+    await press('create-event-currency-close');
+    expect(byId('create-event-currency-USD').props.accessibilityState).toEqual({ selected: true });
+    // Reopening starts with a clear search.
+    await press('create-event-currency-more');
+    expect(byId('create-event-currency-search').props.value).toBe('');
+  });
+});

@@ -7,7 +7,7 @@
  */
 import { test, expect, Page } from '@playwright/test';
 import * as pool from '../helpers/pool';
-import { futureDate, openEvent, PNG_1PX, signIn } from '../helpers/ui';
+import { futureDate, openEvent, PNG_1PX, signIn, chooseCurrency } from '../helpers/ui';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -30,7 +30,7 @@ test.describe('Money pooling through the UI', () => {
     await page.goto('/events/create');
     await page.getByTestId('event-name-input').fill('Gokarna kitty');
     await page.getByTestId('event-type-select').selectOption('trip');
-    await page.getByTestId('event-currency-select').selectOption('INR');
+    await chooseCurrency(page, 'event-currency-select', 'INR');
     await page.getByTestId('event-start-date-input').fill(futureDate());
 
     await page.getByTestId('funding-pool').click();

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { ApiResponse, CreateEventDto, UpdateEventDto, hasActivePro } from '@traxettle/shared';
+import { ApiResponse, CreateEventDto, UpdateEventDto, hasActivePro, isCurrencyCode } from '@traxettle/shared';
 import { EventService } from '../services/event.service';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth';
 import { emitToEvent } from '../config/websocket';
@@ -63,6 +63,29 @@ export function changedFxFields(dto: UpdateEventDto, current: Record<string, any
     const next = (dto as Record<string, unknown>)[field];
     return next !== undefined && normalizeFxValue(next) !== normalizeFxValue(current?.[field]);
   });
+}
+
+/**
+ * TA-16: the currency fields that aren't an ISO 4217 code the app knows, or null when both are
+ * fine. A blank settlement currency means "same as the expense currency". `only` limits the check
+ * to the fields an update actually changes, so an event saved before the check isn't refused for
+ * resending its existing values.
+ */
+export function invalidCurrencyMessage(
+  body: Pick<CreateEventDto, 'currency' | 'settlementCurrency'> | UpdateEventDto,
+  only?: readonly string[],
+): string | null {
+  const check = (field: 'currency' | 'settlementCurrency') => !only || only.includes(field);
+  const { currency, settlementCurrency } = body as { currency?: unknown; settlementCurrency?: unknown };
+  if (check('currency') && currency !== undefined && !isCurrencyCode(currency)) {
+    return `"${String(currency).slice(0, 12)}" isn't a supported currency code`;
+  }
+  const blankSettlement = settlementCurrency === undefined || settlementCurrency === null
+    || (typeof settlementCurrency === 'string' && settlementCurrency.trim() === '');
+  if (check('settlementCurrency') && !blankSettlement && !isCurrencyCode(settlementCurrency)) {
+    return `"${String(settlementCurrency).slice(0, 12)}" isn't a supported settlement currency code`;
+  }
+  return null;
 }
 
 function requiresProForFx(body: CreateEventDto | UpdateEventDto): boolean {
@@ -231,6 +254,11 @@ router.post('/', requireAuth, async (req: AuthenticatedRequest, res) => {
       } as ApiResponse);
     }
 
+    const currencyError = invalidCurrencyMessage(body);
+    if (currencyError) {
+      return res.status(400).json({ success: false, error: currencyError, code: 'CURRENCY_INVALID' } as ApiResponse);
+    }
+
     if (requiresProForFx(body)) {
       try {
         await entitlementService.assertCapability(uid, 'multiCurrencySettlement');
@@ -333,6 +361,11 @@ router.put('/:eventId', requireAuth, async (req: AuthenticatedRequest, res) => {
     // rename during review, or by an admin without Pro, used to be refused.
     const currentEvent = await eventService.getEvent(req.params.eventId);
     const fxChanges = changedFxFields(dto, currentEvent as Record<string, any> | null);
+
+    const currencyError = invalidCurrencyMessage(dto, fxChanges);
+    if (currencyError) {
+      return res.status(400).json({ success: false, error: currencyError, code: 'CURRENCY_INVALID' } as ApiResponse);
+    }
 
     // During review, block currency/FX changes (would invalidate settlements)
     if (currentEvent?.status === 'review' && fxChanges.length > 0) {

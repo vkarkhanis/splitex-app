@@ -3,6 +3,10 @@ export * from './pool';
 export * from './pool-math';
 export * from './pool-ui';
 export * from './expense-visibility';
+export * from './currencies';
+import { currencyExponent } from './pool';
+import { POPULAR_CURRENCIES } from './currencies';
+import type { PopularCurrency } from './currencies';
 import type {
   CreatePoolConfigDto,
   EventFundingModel,
@@ -151,9 +155,12 @@ export interface OutstandingBalance {
 
 const MONEY_SYMBOLS: Record<string, string> = { USD: '$', EUR: '€', GBP: '£', INR: '₹', JPY: '¥', AUD: 'A$', CAD: 'C$' };
 
-/** "₹1,200.00" (no decimals for JPY); unknown currencies get their code, e.g. "CHF 5.00". */
+/**
+ * "₹1,200.00", with the currency's own number of decimals ("¥15,000", "KWD 1.250"); currencies
+ * without a symbol here get their code, e.g. "CHF 5.00".
+ */
 export function formatMoney(amount: number, currency: string): string {
-  const [whole, decimals] = Math.abs(amount).toFixed(currency === 'JPY' ? 0 : 2).split('.');
+  const [whole, decimals] = Math.abs(amount).toFixed(currencyExponent(currency)).split('.');
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const symbol = MONEY_SYMBOLS[currency] ?? `${currency} `;
   return `${amount < 0 ? '-' : ''}${symbol}${grouped}${decimals ? `.${decimals}` : ''}`;
@@ -689,9 +696,13 @@ export enum FxRateMode {
   EOD = 'eod'
 }
 
-/** Supported currencies */
-export const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD'] as const;
-export type SupportedCurrency = typeof SUPPORTED_CURRENCIES[number];
+/**
+ * @deprecated Events can use any currency in `CURRENCIES` (TA-16). These are only the quick picks:
+ * use `POPULAR_CURRENCIES`.
+ */
+export const SUPPORTED_CURRENCIES = POPULAR_CURRENCIES;
+/** @deprecated Use `PopularCurrency`. */
+export type SupportedCurrency = PopularCurrency;
 
 export interface FxRate {
   from: string;

@@ -21,6 +21,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { readAsStringAsync, EncodingType } from 'expo-file-system/legacy';
 import { useSharedContent } from '../hooks/useSharedContent';
 import { spacing, radii, fontSizes, CURRENCY_SYMBOLS } from '../theme';
+import { CurrencyChooser } from '../components/CurrencyChooser';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { api, getResolvedApiBaseUrl } from '../api';
@@ -122,6 +123,8 @@ export default function EventDetailScreen({ route, navigation }: any) {
   // ── Modal State ──
   const [editEventModal, setEditEventModal] = useState(false);
   const [editEventForm, setEditEventForm] = useState({ name: '', description: '', type: 'event', currency: '', settlementCurrency: '', status: 'active' });
+  // Settling in the expense currency itself is the same as "Same".
+  const editSettlesInSame = !editEventForm.settlementCurrency || editEventForm.settlementCurrency === editEventForm.currency;
   const [editEventLoading, setEditEventLoading] = useState(false);
 
   const [inviteModal, setInviteModal] = useState(false);
@@ -1355,24 +1358,25 @@ export default function EventDetailScreen({ route, navigation }: any) {
               ))}
             </View>
             <Text style={[styles.modalLabel, { color: colors.textSecondary }]}>Expense Currency</Text>
-            <View style={styles.modalChipRow}>
-              {Object.keys(CURRENCY_SYMBOLS).map(c => (
-                <TouchableOpacity key={c} style={[styles.modalChip, { borderColor: colors.border, backgroundColor: colors.surface }, editEventForm.currency === c && { borderColor: colors.primary, backgroundColor: colors.primary + '15' }]} onPress={() => setEditEventForm(f => ({ ...f, currency: c }))}>
-                  <Text style={[styles.modalChipText, { color: colors.text }, editEventForm.currency === c && { color: colors.primary, fontWeight: '600' }]}>{CURRENCY_SYMBOLS[c]} {c}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <CurrencyChooser
+              testIDPrefix="edit-event-currency"
+              title="Expense currency"
+              value={editEventForm.currency}
+              onChange={(c) => setEditEventForm(f => ({ ...f, currency: c, settlementCurrency: f.settlementCurrency === c ? '' : f.settlementCurrency }))}
+            />
             <Text style={[styles.modalLabel, { color: colors.textSecondary }]}>Settlement Currency <Text style={{ fontSize: fontSizes.xs, color: colors.muted }}>(Pro)</Text></Text>
-            <View style={styles.modalChipRow}>
-              <TouchableOpacity style={[styles.modalChip, { borderColor: colors.border, backgroundColor: colors.surface }, !editEventForm.settlementCurrency && { borderColor: colors.primary, backgroundColor: colors.primary + '15' }]} onPress={() => setEditEventForm(f => ({ ...f, settlementCurrency: '' }))}>
-                <Text style={[styles.modalChipText, { color: colors.text }, !editEventForm.settlementCurrency && { color: colors.primary, fontWeight: '600' }]}>Same</Text>
-              </TouchableOpacity>
-              {Object.keys(CURRENCY_SYMBOLS).map(c => (
-                <TouchableOpacity key={c} style={[styles.modalChip, { borderColor: colors.border, backgroundColor: colors.surface }, editEventForm.settlementCurrency === c && { borderColor: colors.primary, backgroundColor: colors.primary + '15' }]} onPress={() => setEditEventForm(f => ({ ...f, settlementCurrency: c }))}>
-                  <Text style={[styles.modalChipText, { color: colors.text }, editEventForm.settlementCurrency === c && { color: colors.primary, fontWeight: '600' }]}>{CURRENCY_SYMBOLS[c]} {c}</Text>
+            <CurrencyChooser
+              testIDPrefix="edit-event-settlement"
+              title="Settlement currency"
+              value={editSettlesInSame ? '' : editEventForm.settlementCurrency}
+              onChange={(c) => setEditEventForm(f => ({ ...f, settlementCurrency: c }))}
+              exclude={editEventForm.currency}
+              leading={(
+                <TouchableOpacity testID="edit-event-settlement-same" accessibilityRole="radio" accessibilityState={{ selected: editSettlesInSame }} style={[styles.modalChip, { borderColor: colors.border, backgroundColor: colors.surface }, editSettlesInSame && { borderColor: colors.primary, backgroundColor: colors.primary + '15' }]} onPress={() => setEditEventForm(f => ({ ...f, settlementCurrency: '' }))}>
+                  <Text style={[styles.modalChipText, { color: colors.text }, editSettlesInSame && { color: colors.primary, fontWeight: '600' }]}>Same</Text>
                 </TouchableOpacity>
-              ))}
-            </View>
+              )}
+            />
             <View style={styles.modalFooter}>
               <TouchableOpacity style={[styles.modalCancelBtn, { borderColor: colors.border }]} onPress={() => setEditEventModal(false)}>
                 <Text style={[styles.modalCancelText, { color: colors.text }]}>Cancel</Text>

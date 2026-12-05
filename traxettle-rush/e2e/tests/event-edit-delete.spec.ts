@@ -33,7 +33,7 @@ test.describe('Editing and deleting', () => {
     await expect(page.getByTestId('edit-event-name')).toHaveValue('Ooty plan');
     await expect(page.getByTestId('edit-event-description')).toHaveValue('Draft');
     await expect(page.getByTestId('edit-event-type')).toHaveValue('trip');
-    await expect(page.getByTestId('edit-event-currency')).toHaveValue('INR');
+    await expect(page.getByTestId('edit-event-currency')).toHaveAttribute('data-value', 'INR');
     await page.getByTestId('edit-event-name').fill('Ooty, final plan');
     await page.getByTestId('edit-event-description').fill('Two nights by the lake');
     await page.getByTestId('edit-event-type').selectOption('event');

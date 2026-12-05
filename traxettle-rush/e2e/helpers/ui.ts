@@ -28,6 +28,19 @@ export async function confirmDialog(page: Page, title: string) {
   await expect(dialog).toHaveCount(0);
 }
 
+/**
+ * Picks a currency in one of the searchable currency comboboxes (TA-16): opens it, types the code
+ * to filter, clicks the match, and checks it was taken. `code` '' picks the blank choice.
+ */
+export async function chooseCurrency(page: Page, testId: string, code: string) {
+  const combo = page.getByTestId(testId);
+  await combo.click();
+  if (code) await combo.fill(code);
+  await page.getByTestId(`${testId}-option-${code || 'none'}`).click();
+  await expect(combo).toHaveAttribute('data-value', code);
+  await expect(combo).toHaveAttribute('aria-expanded', 'false');
+}
+
 /** A date `days` from today as YYYY-MM-DD: the create-event form refuses past start dates. */
 export function futureDate(days = 60): string {
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);

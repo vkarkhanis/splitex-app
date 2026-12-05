@@ -79,7 +79,7 @@ No sample files are needed. A demo video is attached.
 No advertising, tracking/analytics or AI services. No payment processor: the app does not move money.
 
 4. REGIONAL DIFFERENCES
-None. The app works the same in all regions, with the same features and content and an English interface. Each event uses a currency the user picks (USD, EUR, GBP, INR, JPY, AUD, CAD). Subscription prices are set by Apple per storefront.
+None. The app works the same in all regions, with the same features and content and an English interface. Each event uses a currency the user picks: any active ISO 4217 currency, with USD, EUR, GBP, INR, JPY, AUD and CAD offered first. Subscription prices are set by Apple per storefront.
 
 5. REGULATED INDUSTRY / PROTECTED MATERIAL
 Not applicable. Traxettle is a record-keeping tool. It does not hold, transfer or process money, and offers no payments, lending, investment, insurance, crypto or gambling. Pooled money is recorded, not held: funds stay with the people who own them. The only third-party content is exchange-rate data from ExchangeRate-API, used under its terms (commercial use with attribution, which the app shows). No licences or credentials apply.
