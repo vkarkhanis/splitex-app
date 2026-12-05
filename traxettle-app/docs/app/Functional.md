@@ -37,7 +37,7 @@ This document tracks all functionalities of the Traxettle application. It is kep
 
 | # | Feature | Status | Notes |
 |---|---------|--------|-------|
-| 2.1 | Create event (trip or event) | ✅ Supported | Name, type, dates, currency, description |
+| 2.1 | Create event (trip or event) | ✅ Supported | Name, type, dates, currency, description. Any active ISO 4217 currency (TA-16): USD, EUR, GBP, INR, JPY, AUD and CAD are offered first; the API refuses unknown codes with `400 CURRENCY_INVALID` on create, and on update when the currency changes |
 | 2.2 | View event list (dashboard) | ✅ Supported | Shows all events user created or is admin of; real-time status updates via WebSocket |
 | 2.3 | View event details | ✅ Supported | Tabbed UI: Expenses, Participants, Groups, Invitations |
 | 2.4 | Update event | ✅ Supported | Admin-only; name, description, dates, currency, status |
@@ -178,7 +178,7 @@ This document tracks all functionalities of the Traxettle application. It is kep
 | 8.2 | Registration page | ✅ Supported | New user sign-up flow |
 | 8.3 | Forgot password page | ✅ Supported | Password reset flow |
 | 8.4 | Dashboard page | ✅ Supported | Event list with create button, empty state |
-| 8.5 | Create event page | ✅ Supported | Full form with validation; settlement currency, FX rate mode, predefined FX rate inputs |
+| 8.5 | Create event page | ✅ Supported | Full form with validation; settlement currency, FX rate mode, predefined FX rate inputs. Expense and settlement currency (also in the Edit event dialog) are searchable comboboxes: popular currencies first, then every other one, filtered by code or name as you type |
 | 8.6 | Event detail page | ✅ Supported | Tabbed UI (Expenses, Participants, Groups, Invitations) |
 | 8.7 | Create expense page | ✅ Supported | Entity selection (groups + individuals), radio split type, private toggle, currency symbols, split validation, "On Behalf Of" toggle + entity selector; currency picker with a conversion preview (4.22), disabled with an explanation when the organiser isn't Pro |
 | 8.7a | Edit expense page | ✅ Supported | Pre-populated form, same validation as create, accessible to creator or admin, onBehalfOf editing |
@@ -210,7 +210,7 @@ This document tracks all functionalities of the Traxettle application. It is kep
 | 9.3 | Mobile dashboard | ✅ Supported | Event list with pull-to-refresh, FX badge, status badges, create event button |
 | 9.4 | Mobile event detail | ✅ Supported | Summary cards, expense list, settlement cards with dual currency, pay/approve actions, groups |
 | 9.5 | Mobile create expense | ✅ Supported | Full form with entity selection, split calculation, "On Behalf Of" toggle + selector; currency chips under Amount with a conversion preview (4.22), hidden when the organiser isn't Pro |
-| 9.6 | Mobile create event | ✅ Supported | Event form with settlement currency, FX rate mode, predefined rate input; Pro tier gating |
+| 9.6 | Mobile create event | ✅ Supported | Event form with settlement currency, FX rate mode, predefined rate input; Pro tier gating. Currency chips for the popular currencies plus "More…", a searchable list of every currency (also in the Edit event dialog) |
 | 9.7 | Free/Pro monetization tiers | ✅ Supported | Server-authoritative entitlement + capability model (`multiCurrencySettlement`, `contributorPools`); local/internal testing controls enabled by env |
 | 9.8 | Push notifications | ❌ Not Currently Supported | — |
 | 9.9 | Offline support | ❌ Not Currently Supported | — |
@@ -225,7 +225,7 @@ This document tracks all functionalities of the Traxettle application. It is kep
 | # | Feature | Status | Notes |
 |---|---------|--------|-------|
 | 10.1 | Shared TypeScript types | ✅ Supported | User, Event, Expense, Group, Invitation, Settlement, FxRate, SupportedCurrency, etc. |
-| 10.2 | Shared enums | ✅ Supported | UserRole, EventType, EventStatus, SplitType, InvitationStatus, FxRateMode, PaymentProvider, SUPPORTED_CURRENCIES |
+| 10.2 | Shared enums | ✅ Supported | UserRole, EventType, EventStatus, SplitType, InvitationStatus, FxRateMode, PaymentProvider, CURRENCIES (every ISO 4217 currency with its name), POPULAR_CURRENCIES (`SUPPORTED_CURRENCIES` is a deprecated alias), `searchCurrencies`, `isCurrencyCode`, `currencyExponent` (0, 2 or 3 decimals) |
 | 10.3 | Shared DTOs | ✅ Supported | CreateEventDto, CreateExpenseDto, CreateGroupDto, CreateInvitationDto, Update DTOs |
 | 10.4 | API response types | ✅ Supported | ApiResponse, PaginatedResponse, ValidationError |
 | 10.5 | UI component library | ✅ Supported | Button, Input, Card, Select, TextArea, Modal, Badge, Tabs, EmptyState, Toast |
